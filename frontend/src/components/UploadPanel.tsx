@@ -1,0 +1,227 @@
+import { useRef, useState } from 'react'
+import { formatBytes } from '../lib/pitch'
+import type { Health } from '../types'
+import Icon from './Icon'
+
+export interface UploadHints {
+  refineOffsets: boolean
+  key?: string
+  timeSignature?: string
+}
+
+interface Props {
+  health: Health | null
+  busy: boolean
+  onUpload: (file: File, mode: string, hints: UploadHints) => Promise<void>
+  onImport: (file: File) => Promise<void>
+}
+
+const DEFAULT_EXTENSIONS = ['wav', 'mp3', 'flac', 'm4a', 'ogg', 'mp4', 'mov', 'mkv', 'webm']
+const HINT_ORDER = ['wav', 'mp3', 'flac', 'm4a', 'ogg']
+
+export default function UploadPanel(props: Props) {
+  const { health, busy } = props
+  const [file, setFile] = useState<File | null>(null)
+  const [mode, setMode] = useState('solo_piano')
+  const [keyHint, setKeyHint] = useState('')
+  const [meterHint, setMeterHint] = useState('')
+  const [refineOffsets, setRefineOffsets] = useState(true)
+  const swiftAvailable = health?.backends?.swift_f0?.available !== false
+  const [error, setError] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  const extensions = health?.supported_extensions ?? DEFAULT_EXTENSIONS
+  const maxMb = health?.max_upload_mb ?? 500
+  const hintExtensions = HINT_ORDER.filter((ext) => extensions.includes(ext))
+
+  const pick = (next: File | null) => {
+    if (!next) return
+    const ext = (next.name.split('.').pop() ?? '').toLowerCase()
+    if (!extensions.includes(ext)) {
+      setError(`Unsupported file type ".${ext}".`)
+      return
+    }
+    if (next.size === 0) {
+      setError('That file is empty.')
+      return
+    }
+    if (next.size > maxMb * 1024 * 1024) {
+      setError(`That file is larger than ${maxMb} MB.`)
+      return
+    }
+    setError(null)
+    setFile(next)
+  }
+
+  const submit = async () => {
+    if (!file || busy) return
+    setError(null)
+    try {
+      await props.onUpload(file, mode, {
+        refineOffsets: mode === 'solo_piano' && refineOffsets,
+        key: keyHint || undefined,
+        timeSignature: meterHint || undefined,
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const importFile = async (next: File | null) => {
+    if (!next || busy) return
+    setError(null)
+    try {
+      await props.onImport(next)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  return (
+    <section className="sheet-paper upload-paper" aria-label="Import a recording">
+      <div
+        className={`dropzone${dragging ? ' is-dragging' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setDragging(false)
+          pick(e.dataTransfer.files?.[0] ?? null)
+        }}
+        onClick={() => inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        aria-label="Choose an audio or video file"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            inputRef.current?.click()
+          }
+        }}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          className="visually-hidden"
+          accept={extensions.map((e) => `.${e}`).join(',')}
+          onChange={(e) => pick(e.target.files?.[0] ?? null)}
+        />
+        {file ? (
+          <>
+            <span className="dropzone-icon" aria-hidden="true">
+              <Icon name="notes" size={24} />
+            </span>
+            <strong>{file.name}</strong>
+            <span className="dropzone-sub">{formatBytes(file.size)} · click to change</span>
+          </>
+        ) : (
+          <>
+            <span className="dropzone-icon" aria-hidden="true">
+              <Icon name="upload" size={24} />
+            </span>
+            <strong>Drop a piano or melody recording here</strong>
+            <span className="dropzone-sub">or click to choose an audio or video file</span>
+          </>
+        )}
+      </div>
+
+      <div className="upload-options">
+        <label className="field upload-mode">
+          <span>Recording</span>
+          <select value={mode} onChange={(e) => setMode(e.target.value)}>
+            <option value="solo_piano">Solo piano</option>
+            <option value="indian_melody" disabled={!swiftAvailable}>
+              Indian melody (Sa Re Ga Ma){swiftAvailable ? ' — experimental' : ' — unavailable'}
+            </option>
+            <option value="other_unvalidated">Other — experimental</option>
+          </select>
+        </label>
+        <button type="button" className="btn btn-primary upload-submit" onClick={() => void submit()} disabled={!file || busy}>
+          {busy ? 'Analyzing…' : 'Analyze recording'}
+        </button>
+      </div>
+
+      <div className="upload-hints" aria-label="Optional musical hints">
+        <label className="field upload-mode">
+          <span>Key hint (optional)</span>
+          <select value={keyHint} onChange={(e) => setKeyHint(e.target.value)} aria-label="Key hint applied before analysis">
+            <option value="">Auto-detect</option>
+            {(health?.supported_keys ?? []).map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field upload-mode">
+          <span>Meter hint (optional)</span>
+          <select value={meterHint} onChange={(e) => setMeterHint(e.target.value)} aria-label="Meter hint applied before analysis">
+            <option value="">Auto-detect</option>
+            {(health?.supported_meters ?? ['2/4', '3/4', '4/4', '6/8']).map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {mode === 'solo_piano' && (
+        <label className="upload-hint">
+          <input type="checkbox" checked={refineOffsets} onChange={(e) => setRefineOffsets(e.target.checked)} />
+          {' '}Refine note endings from piano decay (experimental)
+        </label>
+      )}
+      {(keyHint || meterHint) && (
+        <p className="paper-note">
+          Your key and meter hints are applied before analysis, so the sheet uses them instead of a guess. You can still
+          change them later in Score settings.
+        </p>
+      )}
+
+      {mode === 'indian_melody' && (
+        <p className="paper-note paper-note-warn">
+          Monophonic melody tracker (SwiftF0): use one voice or instrument at a time. It opens a Sa Re Ga Ma sheet. Sa
+          and scale are estimated, raga is not identified, and real Indian recordings are not yet validated.
+        </p>
+      )}
+      {mode === 'other_unvalidated' && (
+        <p className="paper-note paper-note-warn">
+          Experimental path. Mixed songs and other instruments give a rough solo-piano reading, not a full arrangement.
+        </p>
+      )}
+
+      <div className="upload-import">
+        <label className="field upload-mode">
+          <span>Or import a score file (MIDI / MusicXML)</span>
+          <input
+            type="file"
+            accept=".mid,.midi,.musicxml,.xml,.mxl"
+            disabled={busy}
+            aria-label="Import a MIDI or MusicXML score file"
+            onChange={(e) => {
+              const next = e.target.files?.[0] ?? null
+              void importFile(next)
+              e.target.value = ''
+            }}
+          />
+        </label>
+        <p className="upload-hint">
+          MIDI and MusicXML open directly as a sheet you can edit and export. Playback is synthesized from the imported
+          notes.
+        </p>
+      </div>
+      {error && (
+        <p className="paper-note paper-note-error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="upload-hint">
+        {hintExtensions.map((e) => e.toUpperCase()).join(', ')} or video · up to {maxMb} MB. Nothing leaves this computer.
+      </p>
+    </section>
+  )
+}

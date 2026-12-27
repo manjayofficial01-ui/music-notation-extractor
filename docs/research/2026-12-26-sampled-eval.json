@@ -1,0 +1,933 @@
+{
+  "backend": "basic_pitch",
+  "dataset": "engine\\fixtures\\sampled-080",
+  "config": {
+    "backend": "basic_pitch",
+    "mode": "solo_piano",
+    "onset_threshold": 0.6,
+    "frame_threshold": 0.75,
+    "minimum_note_ms": 58.0,
+    "minimum_frequency": null,
+    "maximum_frequency": null,
+    "melodia_trick": true,
+    "device": "cpu",
+    "pitch_hold_ms": 120.0,
+    "refine_offsets": true
+  },
+  "post_cleaning_settings": {
+    "time_signature": null,
+    "key": null,
+    "tempo_bpm": null,
+    "grid": 16,
+    "triplets": false,
+    "pickup_beats": null,
+    "min_confidence": 0.35,
+    "reduce_harmonic_bleed": true,
+    "min_note_ms": 50.0,
+    "meter_changes": [],
+    "key_changes": [],
+    "beat_origin": null,
+    "emit_dynamics": false,
+    "emit_chord_symbols": true,
+    "chord_overrides": {},
+    "title": null
+  },
+  "tolerances": {
+    "onset_sec": 0.05,
+    "offset_sec": 0.05,
+    "mir_eval_style_offset_ratio": 0.2
+  },
+  "raw_model_output": {
+    "fixtures": 3,
+    "micro": {
+      "tp": 55,
+      "fp": 5,
+      "fn": 1,
+      "pitch_onset_precision": 0.9167,
+      "pitch_onset_recall": 0.9821,
+      "pitch_onset_f1": 0.9483,
+      "onset_offset_offset_accuracy": 0.1818,
+      "onset_offset_precision": 0.1667,
+      "onset_offset_recall": 0.1786,
+      "onset_offset_f1": 0.1724
+    },
+    "per_fixture": {
+      "jumps": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.25,
+          "recall": 0.25,
+          "f1": 0.25,
+          "offset_tp": 4,
+          "offset_fp": 12,
+          "offset_mistimed": 12
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0054,
+          "max_abs": 0.0178,
+          "median_signed": -0.0015
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.1174,
+          "max_abs": 0.271
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 0.5,
+              "est_onset": 0.499,
+              "ref_offset": 0.68,
+              "est_offset": 0.859,
+              "offset_error": 0.179
+            },
+            {
+              "pitch": 67,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.44,
+              "offset_error": 0.09
+            },
+            {
+              "pitch": 76,
+              "ref_onset": 1.5,
+              "est_onset": 1.509,
+              "ref_offset": 1.78,
+              "est_offset": 1.927,
+              "offset_error": 0.147
+            },
+            {
+              "pitch": 55,
+              "ref_onset": 2.5,
+              "est_onset": 2.497,
+              "ref_offset": 2.68,
+              "est_offset": 2.834,
+              "offset_error": 0.154
+            },
+            {
+              "pitch": 57,
+              "ref_onset": 3.0,
+              "est_onset": 2.997,
+              "ref_offset": 3.35,
+              "est_offset": 3.449,
+              "offset_error": 0.099
+            }
+          ]
+        }
+      },
+      "repeated": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.1875,
+          "recall": 0.1875,
+          "f1": 0.1875,
+          "offset_tp": 3,
+          "offset_fp": 13,
+          "offset_mistimed": 13
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0052,
+          "max_abs": 0.0124,
+          "median_signed": -0.0018
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.1245,
+          "max_abs": 0.2318
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 0.5,
+              "est_onset": 0.488,
+              "ref_offset": 0.68,
+              "est_offset": 0.882,
+              "offset_error": 0.202
+            },
+            {
+              "pitch": 60,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.44,
+              "offset_error": 0.09
+            },
+            {
+              "pitch": 60,
+              "ref_onset": 1.5,
+              "est_onset": 1.498,
+              "ref_offset": 1.78,
+              "est_offset": 1.916,
+              "offset_error": 0.136
+            },
+            {
+              "pitch": 65,
+              "ref_onset": 2.5,
+              "est_onset": 2.497,
+              "ref_offset": 2.68,
+              "est_offset": 2.869,
+              "offset_error": 0.189
+            },
+            {
+              "pitch": 65,
+              "ref_onset": 3.0,
+              "est_onset": 3.008,
+              "ref_offset": 3.35,
+              "est_offset": 3.438,
+              "offset_error": 0.088
+            }
+          ]
+        }
+      },
+      "triads": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 24,
+          "est": 28,
+          "tp": 23,
+          "fp": 5,
+          "fn": 1
+        },
+        "pitch_onset": {
+          "precision": 0.8214,
+          "recall": 0.9583,
+          "f1": 0.8846,
+          "numerator": "23 matched",
+          "denominator": "28 estimated / 24 reference"
+        },
+        "onset_offset": {
+          "precision": 0.1071,
+          "recall": 0.125,
+          "f1": 0.1154,
+          "offset_tp": 3,
+          "offset_fp": 25,
+          "offset_mistimed": 20
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0056,
+          "max_abs": 0.0108,
+          "median_signed": 0.0075
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.1404,
+          "max_abs": 0.3505
+        },
+        "examples": {
+          "missed": [
+            {
+              "pitch": 50,
+              "onset": 4.0,
+              "offset": 4.43
+            }
+          ],
+          "extra": [
+            {
+              "pitch": 57,
+              "onset": 1.788,
+              "offset": 1.869
+            },
+            {
+              "pitch": 57,
+              "onset": 3.763,
+              "offset": 3.867
+            },
+            {
+              "pitch": 50,
+              "onset": 4.17,
+              "offset": 4.24
+            },
+            {
+              "pitch": 50,
+              "onset": 4.925,
+              "offset": 5.053
+            },
+            {
+              "pitch": 54,
+              "onset": 4.925,
+              "offset": 5.041
+            }
+          ],
+          "mistimed": [
+            {
+              "pitch": 50,
+              "ref_onset": 0.5,
+              "est_onset": 0.511,
+              "ref_offset": 0.68,
+              "est_offset": 0.778,
+              "offset_error": 0.098
+            },
+            {
+              "pitch": 54,
+              "ref_onset": 0.5,
+              "est_onset": 0.499,
+              "ref_offset": 0.68,
+              "est_offset": 0.836,
+              "offset_error": 0.156
+            },
+            {
+              "pitch": 57,
+              "ref_onset": 0.5,
+              "est_onset": 0.499,
+              "ref_offset": 0.68,
+              "est_offset": 0.824,
+              "offset_error": 0.144
+            },
+            {
+              "pitch": 52,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            },
+            {
+              "pitch": 55,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            }
+          ]
+        }
+      }
+    }
+  },
+  "detected_events": {
+    "fixtures": 3,
+    "micro": {
+      "tp": 55,
+      "fp": 5,
+      "fn": 1,
+      "pitch_onset_precision": 0.9167,
+      "pitch_onset_recall": 0.9821,
+      "pitch_onset_f1": 0.9483,
+      "onset_offset_offset_accuracy": 0.7455,
+      "onset_offset_precision": 0.6833,
+      "onset_offset_recall": 0.7321,
+      "onset_offset_f1": 0.7069
+    },
+    "per_fixture": {
+      "jumps": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "offset_tp": 12,
+          "offset_fp": 4,
+          "offset_mistimed": 4
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0054,
+          "max_abs": 0.0178,
+          "median_signed": -0.0015
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0766,
+          "max_abs": 0.433
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 55,
+              "ref_onset": 2.5,
+              "est_onset": 2.497,
+              "ref_offset": 2.68,
+              "est_offset": 2.834,
+              "offset_error": 0.154
+            },
+            {
+              "pitch": 76,
+              "ref_onset": 6.5,
+              "est_onset": 6.482,
+              "ref_offset": 6.68,
+              "est_offset": 6.889,
+              "offset_error": 0.209
+            },
+            {
+              "pitch": 72,
+              "ref_onset": 7.0,
+              "est_onset": 7.005,
+              "ref_offset": 7.35,
+              "est_offset": 7.783,
+              "offset_error": 0.433
+            },
+            {
+              "pitch": 48,
+              "ref_onset": 8.0,
+              "est_onset": 7.993,
+              "ref_offset": 8.43,
+              "est_offset": 8.701,
+              "offset_error": 0.271
+            }
+          ]
+        }
+      },
+      "repeated": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9375,
+          "recall": 0.9375,
+          "f1": 0.9375,
+          "offset_tp": 15,
+          "offset_fp": 1,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0052,
+          "max_abs": 0.0124,
+          "median_signed": -0.0018
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0255,
+          "max_abs": 0.2318
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 6.5,
+              "est_onset": 6.494,
+              "ref_offset": 6.68,
+              "est_offset": 6.912,
+              "offset_error": 0.232
+            }
+          ]
+        }
+      },
+      "triads": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 24,
+          "est": 28,
+          "tp": 23,
+          "fp": 5,
+          "fn": 1
+        },
+        "pitch_onset": {
+          "precision": 0.8214,
+          "recall": 0.9583,
+          "f1": 0.8846,
+          "numerator": "23 matched",
+          "denominator": "28 estimated / 24 reference"
+        },
+        "onset_offset": {
+          "precision": 0.5,
+          "recall": 0.5833,
+          "f1": 0.5385,
+          "offset_tp": 14,
+          "offset_fp": 14,
+          "offset_mistimed": 9
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0056,
+          "max_abs": 0.0108,
+          "median_signed": 0.0075
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0934,
+          "max_abs": 0.3505
+        },
+        "examples": {
+          "missed": [
+            {
+              "pitch": 50,
+              "onset": 4.0,
+              "offset": 4.43
+            }
+          ],
+          "extra": [
+            {
+              "pitch": 57,
+              "onset": 1.788,
+              "offset": 1.988
+            },
+            {
+              "pitch": 57,
+              "onset": 3.763,
+              "offset": 3.867
+            },
+            {
+              "pitch": 50,
+              "onset": 4.17,
+              "offset": 4.24
+            },
+            {
+              "pitch": 50,
+              "onset": 4.925,
+              "offset": 5.053
+            },
+            {
+              "pitch": 54,
+              "onset": 4.925,
+              "offset": 5.041
+            }
+          ],
+          "mistimed": [
+            {
+              "pitch": 50,
+              "ref_onset": 0.5,
+              "est_onset": 0.511,
+              "ref_offset": 0.68,
+              "est_offset": 0.778,
+              "offset_error": 0.098
+            },
+            {
+              "pitch": 54,
+              "ref_onset": 0.5,
+              "est_onset": 0.499,
+              "ref_offset": 0.68,
+              "est_offset": 0.836,
+              "offset_error": 0.156
+            },
+            {
+              "pitch": 52,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            },
+            {
+              "pitch": 55,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            },
+            {
+              "pitch": 57,
+              "ref_onset": 1.5,
+              "est_onset": 1.498,
+              "ref_offset": 1.78,
+              "est_offset": 1.602,
+              "offset_error": -0.178
+            }
+          ]
+        }
+      }
+    }
+  },
+  "after_notation_cleaning": {
+    "fixtures": 3,
+    "micro": {
+      "tp": 55,
+      "fp": 5,
+      "fn": 1,
+      "pitch_onset_precision": 0.9167,
+      "pitch_onset_recall": 0.9821,
+      "pitch_onset_f1": 0.9483,
+      "onset_offset_offset_accuracy": 0.7455,
+      "onset_offset_precision": 0.6833,
+      "onset_offset_recall": 0.7321,
+      "onset_offset_f1": 0.7069
+    },
+    "per_fixture": {
+      "jumps": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "offset_tp": 12,
+          "offset_fp": 4,
+          "offset_mistimed": 4
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0054,
+          "max_abs": 0.0178,
+          "median_signed": -0.0015
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0766,
+          "max_abs": 0.433
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 55,
+              "ref_onset": 2.5,
+              "est_onset": 2.497,
+              "ref_offset": 2.68,
+              "est_offset": 2.834,
+              "offset_error": 0.154
+            },
+            {
+              "pitch": 76,
+              "ref_onset": 6.5,
+              "est_onset": 6.482,
+              "ref_offset": 6.68,
+              "est_offset": 6.889,
+              "offset_error": 0.209
+            },
+            {
+              "pitch": 72,
+              "ref_onset": 7.0,
+              "est_onset": 7.005,
+              "ref_offset": 7.35,
+              "est_offset": 7.783,
+              "offset_error": 0.433
+            },
+            {
+              "pitch": 48,
+              "ref_onset": 8.0,
+              "est_onset": 7.993,
+              "ref_offset": 8.43,
+              "est_offset": 8.701,
+              "offset_error": 0.271
+            }
+          ]
+        }
+      },
+      "repeated": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "16 matched",
+          "denominator": "16 estimated / 16 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9375,
+          "recall": 0.9375,
+          "f1": 0.9375,
+          "offset_tp": 15,
+          "offset_fp": 1,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0052,
+          "max_abs": 0.0124,
+          "median_signed": -0.0018
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0255,
+          "max_abs": 0.2318
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 6.5,
+              "est_onset": 6.494,
+              "ref_offset": 6.68,
+              "est_offset": 6.912,
+              "offset_error": 0.232
+            }
+          ]
+        }
+      },
+      "triads": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 24,
+          "est": 28,
+          "tp": 23,
+          "fp": 5,
+          "fn": 1
+        },
+        "pitch_onset": {
+          "precision": 0.8214,
+          "recall": 0.9583,
+          "f1": 0.8846,
+          "numerator": "23 matched",
+          "denominator": "28 estimated / 24 reference"
+        },
+        "onset_offset": {
+          "precision": 0.5,
+          "recall": 0.5833,
+          "f1": 0.5385,
+          "offset_tp": 14,
+          "offset_fp": 14,
+          "offset_mistimed": 9
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0056,
+          "max_abs": 0.0108,
+          "median_signed": 0.0075
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0934,
+          "max_abs": 0.3505
+        },
+        "examples": {
+          "missed": [
+            {
+              "pitch": 50,
+              "onset": 4.0,
+              "offset": 4.43
+            }
+          ],
+          "extra": [
+            {
+              "pitch": 57,
+              "onset": 1.788,
+              "offset": 1.988
+            },
+            {
+              "pitch": 57,
+              "onset": 3.763,
+              "offset": 3.867
+            },
+            {
+              "pitch": 50,
+              "onset": 4.17,
+              "offset": 4.24
+            },
+            {
+              "pitch": 50,
+              "onset": 4.925,
+              "offset": 5.053
+            },
+            {
+              "pitch": 54,
+              "onset": 4.925,
+              "offset": 5.041
+            }
+          ],
+          "mistimed": [
+            {
+              "pitch": 50,
+              "ref_onset": 0.5,
+              "est_onset": 0.511,
+              "ref_offset": 0.68,
+              "est_offset": 0.778,
+              "offset_error": 0.098
+            },
+            {
+              "pitch": 54,
+              "ref_onset": 0.5,
+              "est_onset": 0.499,
+              "ref_offset": 0.68,
+              "est_offset": 0.836,
+              "offset_error": 0.156
+            },
+            {
+              "pitch": 52,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            },
+            {
+              "pitch": 55,
+              "ref_onset": 1.0,
+              "est_onset": 0.999,
+              "ref_offset": 1.35,
+              "est_offset": 1.091,
+              "offset_error": -0.259
+            },
+            {
+              "pitch": 57,
+              "ref_onset": 1.5,
+              "est_onset": 1.498,
+              "ref_offset": 1.78,
+              "est_offset": 1.602,
+              "offset_error": -0.178
+            }
+          ]
+        }
+      }
+    }
+  },
+  "timing": {
+    "summary": {
+      "fixtures": 3,
+      "bpm_octave_correct": 0,
+      "bpm_evaluated": 0,
+      "meter_correct": 0,
+      "meter_evaluated": 0,
+      "key_correct": 0,
+      "key_evaluated": 0
+    },
+    "per_fixture": {
+      "jumps": {
+        "runtime_sec": 1.792,
+        "duration_sec": 11.2,
+        "notes_est": 16,
+        "bpm_est": 117.45,
+        "bpm_ref": null,
+        "bpm_octave_correct": null,
+        "meter_est": "4/4",
+        "meter_ref": null,
+        "meter_correct": null,
+        "meter_ambiguous": true,
+        "key_est": "C major",
+        "key_ref": null,
+        "key_correct": null,
+        "key_ambiguous": false,
+        "tempo_stability": "steady",
+        "tempo_cv": 0.0232
+      },
+      "repeated": {
+        "runtime_sec": 0.243,
+        "duration_sec": 11.2,
+        "notes_est": 16,
+        "bpm_est": 117.45,
+        "bpm_ref": null,
+        "bpm_octave_correct": null,
+        "meter_est": "4/4",
+        "meter_ref": null,
+        "meter_correct": null,
+        "meter_ambiguous": true,
+        "key_est": "C major",
+        "key_ref": null,
+        "key_correct": null,
+        "key_ambiguous": true,
+        "tempo_stability": "steady",
+        "tempo_cv": 0.0232
+      },
+      "triads": {
+        "runtime_sec": 0.246,
+        "duration_sec": 7.2,
+        "notes_est": 28,
+        "bpm_est": 117.45,
+        "bpm_ref": null,
+        "bpm_octave_correct": null,
+        "meter_est": "3/4",
+        "meter_ref": null,
+        "meter_correct": null,
+        "meter_ambiguous": false,
+        "key_est": "D major",
+        "key_ref": null,
+        "key_correct": null,
+        "key_ambiguous": false,
+        "tempo_stability": "steady",
+        "tempo_cv": 0.0229
+      }
+    }
+  },
+  "errors": {},
+  "runtime_sec": 2.281,
+  "scope_note": "Fixtures are synthetic additive piano-like audio with exact ground truth. These numbers do not establish accuracy on real piano recordings."
+}

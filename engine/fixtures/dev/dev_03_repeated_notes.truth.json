@@ -1,0 +1,99 @@
+{
+  "name": "dev_03_repeated_notes",
+  "duration_sec": 8.33,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 0.58,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 0.75,
+      "offset": 1.03,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 1.2,
+      "offset": 1.48,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 1.65,
+      "offset": 1.93,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 2.1,
+      "offset": 2.38,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 2.55,
+      "offset": 2.83,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 3.0,
+      "offset": 3.28,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 60,
+      "onset": 3.45,
+      "offset": 3.73,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 4.0,
+      "offset": 4.28,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 4.45,
+      "offset": 4.73,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 4.9,
+      "offset": 5.18,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 5.35,
+      "offset": 5.63,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 5.8,
+      "offset": 6.08,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 67,
+      "onset": 6.25,
+      "offset": 6.53,
+      "velocity": 0.68
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 133,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "repeated_notes",
+  "description": "Repeated C4 and G4 attacks"
+}

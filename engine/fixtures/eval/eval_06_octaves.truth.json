@@ -1,0 +1,159 @@
+{
+  "name": "eval_06_octaves",
+  "duration_sec": 6.81,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 48,
+      "onset": 0.3,
+      "offset": 1.32,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 0.81,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 1.32,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 72,
+      "onset": 0.3,
+      "offset": 0.81,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 0.9,
+      "offset": 1.41,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 74,
+      "onset": 0.9,
+      "offset": 1.41,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 48,
+      "onset": 1.5,
+      "offset": 2.52,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 60,
+      "onset": 1.5,
+      "offset": 2.52,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 64,
+      "onset": 1.5,
+      "offset": 2.01,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 76,
+      "onset": 1.5,
+      "offset": 2.01,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 65,
+      "onset": 2.1,
+      "offset": 2.61,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 77,
+      "onset": 2.1,
+      "offset": 2.61,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 55,
+      "onset": 2.7,
+      "offset": 3.72,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 67,
+      "onset": 2.7,
+      "offset": 3.21,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 67,
+      "onset": 2.7,
+      "offset": 3.72,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 79,
+      "onset": 2.7,
+      "offset": 3.21,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 65,
+      "onset": 3.3,
+      "offset": 3.81,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 77,
+      "onset": 3.3,
+      "offset": 3.81,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 55,
+      "onset": 3.9,
+      "offset": 4.92,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 64,
+      "onset": 3.9,
+      "offset": 4.41,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 67,
+      "onset": 3.9,
+      "offset": 4.92,
+      "velocity": 0.62
+    },
+    {
+      "pitch": 76,
+      "onset": 3.9,
+      "offset": 4.41,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 4.5,
+      "offset": 5.01,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 74,
+      "onset": 4.5,
+      "offset": 5.01,
+      "velocity": 0.72
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 100,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "octaves",
+  "description": "RH octave melody with LH bass octaves"
+}

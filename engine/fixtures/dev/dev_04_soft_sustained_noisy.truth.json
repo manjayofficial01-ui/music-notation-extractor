@@ -1,0 +1,39 @@
+{
+  "name": "dev_04_soft_sustained_noisy",
+  "duration_sec": 5.85,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": 18.0,
+  "notes": [
+    {
+      "pitch": 64,
+      "onset": 0.4,
+      "offset": 1.8,
+      "velocity": 0.3
+    },
+    {
+      "pitch": 67,
+      "onset": 1.15,
+      "offset": 2.55,
+      "velocity": 0.3
+    },
+    {
+      "pitch": 71,
+      "onset": 1.9,
+      "offset": 3.3,
+      "velocity": 0.3
+    },
+    {
+      "pitch": 76,
+      "onset": 2.65,
+      "offset": 4.05,
+      "velocity": 0.3
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 80,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "soft_noisy_sustained",
+  "description": "Soft overlapping notes with 18 dB noise"
+}

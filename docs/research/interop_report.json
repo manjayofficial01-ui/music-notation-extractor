@@ -1,0 +1,371 @@
+{
+  "kind": "interop_report",
+  "templates_tested": 10,
+  "templates_passed": 10,
+  "external_editors": {
+    "musescore": {
+      "installed": false,
+      "path": null
+    },
+    "lilypond": {
+      "installed": false,
+      "path": null
+    },
+    "musicxml2ly": {
+      "installed": false,
+      "path": null
+    }
+  },
+  "results": [
+    {
+      "name": "blank_piano",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1493
+        },
+        "music21": {
+          "ok": true,
+          "parts": 2,
+          "notes_and_chords": 0,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 92188
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "solo_melody",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1438
+        },
+        "music21": {
+          "ok": true,
+          "parts": 1,
+          "notes_and_chords": 0,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 86924
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "piano_sketch",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1602
+        },
+        "music21": {
+          "ok": true,
+          "parts": 2,
+          "notes_and_chords": 18,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 98909
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "satb_choir",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "4->4",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1649
+        },
+        "music21": {
+          "ok": true,
+          "parts": 4,
+          "notes_and_chords": 16,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 104960
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "string_quartet",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "4->4",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1648
+        },
+        "music21": {
+          "ok": true,
+          "parts": 4,
+          "notes_and_chords": 16,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 103946
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "rock_band",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "3->3",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1789
+        },
+        "music21": {
+          "ok": true,
+          "parts": 3,
+          "notes_and_chords": 52,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 139622
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "indian_melody",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1389
+        },
+        "music21": {
+          "ok": true,
+          "parts": 1,
+          "notes_and_chords": 0,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 86469
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "practice_scales",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1521
+        },
+        "music21": {
+          "ok": true,
+          "parts": 1,
+          "notes_and_chords": 16,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 93399
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "meter_study",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1598
+        },
+        "music21": {
+          "ok": true,
+          "parts": 1,
+          "notes_and_chords": 28,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 102219
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "lead_sheet",
+      "lint": {
+        "ok": true,
+        "errors": 0,
+        "issues": []
+      },
+      "engines": {
+        "sc_musicxml_roundtrip": {
+          "ok": true,
+          "parts": "1->1",
+          "notes": "0->0"
+        },
+        "mxl_roundtrip": {
+          "ok": true,
+          "bytes": 1584
+        },
+        "music21": {
+          "ok": true,
+          "parts": 1,
+          "notes_and_chords": 20,
+          "warnings": []
+        },
+        "verovio": {
+          "ok": true,
+          "pages": 1,
+          "svg_bytes": 94806
+        },
+        "musescore_external": {
+          "ok": null,
+          "status": "not_installed"
+        }
+      },
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "name": "dev_01_triad_chords",
+  "duration_sec": 9.0,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 1.2,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 0.3,
+      "offset": 1.2,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 67,
+      "onset": 0.3,
+      "offset": 1.2,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 65,
+      "onset": 1.5,
+      "offset": 2.4,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 69,
+      "onset": 1.5,
+      "offset": 2.4,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 72,
+      "onset": 1.5,
+      "offset": 2.4,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 67,
+      "onset": 2.7,
+      "offset": 3.6,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 71,
+      "onset": 2.7,
+      "offset": 3.6,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 74,
+      "onset": 2.7,
+      "offset": 3.6,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 3.9,
+      "offset": 4.8,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 3.9,
+      "offset": 4.8,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 67,
+      "onset": 3.9,
+      "offset": 4.8,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 65,
+      "onset": 5.1,
+      "offset": 6.0,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 69,
+      "onset": 5.1,
+      "offset": 6.0,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 72,
+      "onset": 5.1,
+      "offset": 6.0,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 67,
+      "onset": 6.3,
+      "offset": 7.2,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 71,
+      "onset": 6.3,
+      "offset": 7.2,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 74,
+      "onset": 6.3,
+      "offset": 7.2,
+      "velocity": 0.7
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 100,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "chords",
+  "description": "Triads, 100 BPM, moderate velocity"
+}

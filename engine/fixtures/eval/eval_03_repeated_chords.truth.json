@@ -1,0 +1,207 @@
+{
+  "name": "eval_03_repeated_chords",
+  "duration_sec": 9.21,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 55,
+      "onset": 0.3,
+      "offset": 0.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 0.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 0.3,
+      "offset": 0.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 0.8,
+      "offset": 1.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 0.8,
+      "offset": 1.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 0.8,
+      "offset": 1.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 1.3,
+      "offset": 1.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 1.3,
+      "offset": 1.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 1.3,
+      "offset": 1.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 1.8,
+      "offset": 2.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 1.8,
+      "offset": 2.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 1.8,
+      "offset": 2.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 2.3,
+      "offset": 2.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 2.3,
+      "offset": 2.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 2.3,
+      "offset": 2.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 2.8,
+      "offset": 3.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 2.8,
+      "offset": 3.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 2.8,
+      "offset": 3.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 3.3,
+      "offset": 3.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 3.3,
+      "offset": 3.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 3.3,
+      "offset": 3.52,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 55,
+      "onset": 3.8,
+      "offset": 4.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 60,
+      "onset": 3.8,
+      "offset": 4.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 64,
+      "onset": 3.8,
+      "offset": 4.02,
+      "velocity": 0.7
+    },
+    {
+      "pitch": 67,
+      "onset": 4.9,
+      "offset": 5.1,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 5.23,
+      "offset": 5.43,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 5.56,
+      "offset": 5.76,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 5.89,
+      "offset": 6.09,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 6.22,
+      "offset": 6.42,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 6.55,
+      "offset": 6.75,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 6.88,
+      "offset": 7.08,
+      "velocity": 0.66
+    },
+    {
+      "pitch": 67,
+      "onset": 7.21,
+      "offset": 7.41,
+      "velocity": 0.66
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 92,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "repeated_chords",
+  "description": "Repeated staccato chords then repeated G4 notes"
+}

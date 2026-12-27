@@ -1,0 +1,35 @@
+{
+  "note": "Simulated acoustic stress tests (NOT real microphone recordings).",
+  "entries": [
+    {
+      "id": "eval_01_minuet_c_room_reverb_phone_mic",
+      "wav": "eval_01_minuet_c_room_reverb_phone_mic.wav",
+      "truth_json": "eval_01_minuet_c_room_reverb_phone_mic.truth.json",
+      "stratum": "room_reverb_phone_mic",
+      "is_real_recording": false,
+      "bpm": 96,
+      "meter": "4/4",
+      "key": "C major"
+    },
+    {
+      "id": "eval_01_minuet_c_noisy_living_room",
+      "wav": "eval_01_minuet_c_noisy_living_room.wav",
+      "truth_json": "eval_01_minuet_c_noisy_living_room.truth.json",
+      "stratum": "noisy_living_room",
+      "is_real_recording": false,
+      "bpm": 96,
+      "meter": "4/4",
+      "key": "C major"
+    },
+    {
+      "id": "eval_01_minuet_c_close_condenser_dry",
+      "wav": "eval_01_minuet_c_close_condenser_dry.wav",
+      "truth_json": "eval_01_minuet_c_close_condenser_dry.truth.json",
+      "stratum": "close_condenser_dry",
+      "is_real_recording": false,
+      "bpm": 96,
+      "meter": "4/4",
+      "key": "C major"
+    }
+  ]
+}

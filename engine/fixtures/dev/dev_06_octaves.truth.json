@@ -1,0 +1,63 @@
+{
+  "name": "dev_06_octaves",
+  "duration_sec": 4.7,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 1.1,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 72,
+      "onset": 0.3,
+      "offset": 1.1,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 0.9,
+      "offset": 1.7,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 74,
+      "onset": 0.9,
+      "offset": 1.7,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 64,
+      "onset": 1.5,
+      "offset": 2.3,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 76,
+      "onset": 1.5,
+      "offset": 2.3,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 65,
+      "onset": 2.1,
+      "offset": 2.9,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 77,
+      "onset": 2.1,
+      "offset": 2.9,
+      "velocity": 0.72
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 100,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "octaves",
+  "description": "RH melody in octaves (real octave doublings)"
+}

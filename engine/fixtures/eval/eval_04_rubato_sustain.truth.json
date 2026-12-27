@@ -1,0 +1,81 @@
+{
+  "name": "eval_04_rubato_sustain",
+  "duration_sec": 15.4,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 48,
+      "onset": 0.5,
+      "offset": 3.5,
+      "velocity": 0.55
+    },
+    {
+      "pitch": 67,
+      "onset": 0.5,
+      "offset": 2.1,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 69,
+      "onset": 2.3,
+      "offset": 3.5,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 43,
+      "onset": 3.7,
+      "offset": 6.9,
+      "velocity": 0.55
+    },
+    {
+      "pitch": 71,
+      "onset": 3.7,
+      "offset": 5.5,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 72,
+      "onset": 5.7,
+      "offset": 7.9,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 48,
+      "onset": 7.0,
+      "offset": 9.8,
+      "velocity": 0.55
+    },
+    {
+      "pitch": 71,
+      "onset": 8.1,
+      "offset": 9.2,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 69,
+      "onset": 9.4,
+      "offset": 11.0,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 43,
+      "onset": 10.0,
+      "offset": 13.0,
+      "velocity": 0.55
+    },
+    {
+      "pitch": 67,
+      "onset": 11.2,
+      "offset": 13.6,
+      "velocity": 0.68
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": null,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "rubato",
+  "description": "Expressive melody with sustained bass; no fixed tempo"
+}

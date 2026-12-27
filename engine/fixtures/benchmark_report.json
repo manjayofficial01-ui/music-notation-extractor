@@ -1,0 +1,2539 @@
+{
+  "date": "2026-12-17",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.14",
+    "cpu_count": 16
+  },
+  "config": {
+    "backend": "basic_pitch",
+    "mode": "solo_piano",
+    "onset_threshold": 0.6,
+    "frame_threshold": 0.75,
+    "minimum_note_ms": 58.0,
+    "minimum_frequency": null,
+    "maximum_frequency": null,
+    "melodia_trick": true,
+    "device": "cpu"
+  },
+  "post_cleaning_settings": {
+    "time_signature": null,
+    "key": null,
+    "tempo_bpm": null,
+    "grid": 16,
+    "triplets": false,
+    "pickup_beats": null,
+    "min_confidence": 0.35,
+    "reduce_harmonic_bleed": true,
+    "min_note_ms": 50.0,
+    "meter_changes": [],
+    "beat_origin": null,
+    "emit_dynamics": false,
+    "title": null
+  },
+  "candidates": {
+    "basic_pitch": {
+      "dev": {
+        "backend": "basic_pitch",
+        "raw": {
+          "fixtures": 6,
+          "micro": {
+            "tp": 67,
+            "fp": 1,
+            "fn": 4,
+            "pitch_onset_precision": 0.9853,
+            "pitch_onset_recall": 0.9437,
+            "pitch_onset_f1": 0.964,
+            "onset_offset_offset_accuracy": 0.4776,
+            "onset_offset_recall": 0.4507,
+            "onset_offset_f1": 0.4638
+          },
+          "per_fixture": {
+            "dev_01_triad_chords": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 18,
+                "est": 18,
+                "tp": 18,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "18 matched",
+                "denominator": "18 estimated / 18 reference"
+              },
+              "onset_offset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "offset_tp": 18,
+                "offset_mistimed": 0
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0047,
+                "max_abs": 0.0123,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.094,
+                "max_abs": 0.1136
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": []
+              }
+            },
+            "dev_02_scale_96": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 15,
+                "est": 15,
+                "tp": 15,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "15 matched",
+                "denominator": "15 estimated / 15 reference"
+              },
+              "onset_offset": {
+                "precision": 0.1333,
+                "recall": 0.1333,
+                "f1": 0.1333,
+                "offset_tp": 2,
+                "offset_mistimed": 13
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.004,
+                "max_abs": 0.0097,
+                "median_signed": -0.0027
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.0983,
+                "max_abs": 0.1298
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.55,
+                    "est_onset": 1.544,
+                    "ref_offset": 2.0,
+                    "est_offset": 2.091,
+                    "offset_error": 0.091
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.175,
+                    "est_onset": 2.172,
+                    "ref_offset": 2.625,
+                    "est_offset": 2.718,
+                    "offset_error": 0.093
+                  },
+                  {
+                    "pitch": 67,
+                    "ref_onset": 2.8,
+                    "est_onset": 2.799,
+                    "ref_offset": 3.25,
+                    "est_offset": 3.357,
+                    "offset_error": 0.107
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 3.425,
+                    "est_onset": 3.426,
+                    "ref_offset": 3.875,
+                    "est_offset": 3.972,
+                    "offset_error": 0.097
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 4.05,
+                    "est_onset": 4.043,
+                    "ref_offset": 4.5,
+                    "est_offset": 4.6,
+                    "offset_error": 0.1
+                  }
+                ]
+              }
+            },
+            "dev_03_repeated_notes": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 14,
+                "est": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "14 matched",
+                "denominator": "14 estimated / 14 reference"
+              },
+              "onset_offset": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "offset_tp": 0,
+                "offset_mistimed": 14
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0066,
+                "max_abs": 0.0116,
+                "median_signed": 0.0019
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.116,
+                "max_abs": 0.1776
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.58,
+                    "est_offset": 0.755,
+                    "offset_error": 0.175
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.75,
+                    "est_onset": 0.755,
+                    "ref_offset": 1.03,
+                    "est_offset": 1.126,
+                    "offset_error": 0.096
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 1.2,
+                    "est_onset": 1.196,
+                    "ref_offset": 1.48,
+                    "est_offset": 1.567,
+                    "offset_error": 0.087
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 1.65,
+                    "est_onset": 1.66,
+                    "ref_offset": 1.93,
+                    "est_offset": 2.021,
+                    "offset_error": 0.091
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 2.1,
+                    "est_onset": 2.091,
+                    "ref_offset": 2.38,
+                    "est_offset": 2.463,
+                    "offset_error": 0.083
+                  }
+                ]
+              }
+            },
+            "dev_04_soft_sustained_noisy": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 4,
+                "est": 4,
+                "tp": 4,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "4 matched",
+                "denominator": "4 estimated / 4 reference"
+              },
+              "onset_offset": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "offset_tp": 3,
+                "offset_mistimed": 1
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0058,
+                "max_abs": 0.0133,
+                "median_signed": -0.0006
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1492,
+                "max_abs": 0.3567
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 76,
+                    "ref_onset": 2.65,
+                    "est_onset": 2.637,
+                    "ref_offset": 4.05,
+                    "est_offset": 3.693,
+                    "offset_error": -0.357
+                  }
+                ]
+              }
+            },
+            "dev_05_tempo_drift": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 12,
+                "est": 12,
+                "tp": 11,
+                "fp": 1,
+                "fn": 1
+              },
+              "pitch_onset": {
+                "precision": 0.9167,
+                "recall": 0.9167,
+                "f1": 0.9167,
+                "numerator": "11 matched",
+                "denominator": "12 estimated / 12 reference"
+              },
+              "onset_offset": {
+                "precision": 0.5455,
+                "recall": 0.5,
+                "f1": 0.5217,
+                "offset_tp": 6,
+                "offset_mistimed": 5
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.007,
+                "max_abs": 0.0244,
+                "median_signed": 0.0001
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1375,
+                "max_abs": 0.4767
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 2.973,
+                    "offset": 3.453
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 65,
+                    "onset": 2.811,
+                    "offset": 2.892
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.871,
+                    "est_offset": 0.395,
+                    "offset_error": -0.477
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.696,
+                    "est_onset": 1.707,
+                    "ref_offset": 2.218,
+                    "est_offset": 2.103,
+                    "offset_error": -0.115
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.348,
+                    "est_onset": 2.335,
+                    "ref_offset": 2.848,
+                    "est_offset": 2.567,
+                    "offset_error": -0.281
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 4.15,
+                    "est_onset": 4.147,
+                    "ref_offset": 4.595,
+                    "est_offset": 4.484,
+                    "offset_error": -0.111
+                  },
+                  {
+                    "pitch": 72,
+                    "ref_onset": 4.706,
+                    "est_onset": 4.681,
+                    "ref_offset": 5.134,
+                    "est_offset": 5.262,
+                    "offset_error": 0.128
+                  }
+                ]
+              }
+            },
+            "dev_06_octaves": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 8,
+                "est": 5,
+                "tp": 5,
+                "fp": 0,
+                "fn": 3
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 0.625,
+                "f1": 0.7692,
+                "numerator": "5 matched",
+                "denominator": "5 estimated / 8 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6,
+                "recall": 0.375,
+                "f1": 0.4615,
+                "offset_tp": 3,
+                "offset_mistimed": 2
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0104,
+                "max_abs": 0.0214,
+                "median_signed": -0.006
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.2699,
+                "max_abs": 0.7517
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 74,
+                    "onset": 0.9,
+                    "offset": 1.7
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 1.5,
+                    "offset": 2.3
+                  },
+                  {
+                    "pitch": 77,
+                    "onset": 2.1,
+                    "offset": 2.9
+                  }
+                ],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 72,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.279,
+                    "ref_offset": 1.1,
+                    "est_offset": 0.348,
+                    "offset_error": -0.752
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.5,
+                    "est_onset": 1.498,
+                    "ref_offset": 2.3,
+                    "est_offset": 2.045,
+                    "offset_error": -0.255
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "after_cleaning": {
+          "fixtures": 6,
+          "micro": {
+            "tp": 67,
+            "fp": 1,
+            "fn": 4,
+            "pitch_onset_precision": 0.9853,
+            "pitch_onset_recall": 0.9437,
+            "pitch_onset_f1": 0.964,
+            "onset_offset_offset_accuracy": 0.4776,
+            "onset_offset_recall": 0.4507,
+            "onset_offset_f1": 0.4638
+          },
+          "per_fixture": {
+            "dev_01_triad_chords": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 18,
+                "est": 18,
+                "tp": 18,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "18 matched",
+                "denominator": "18 estimated / 18 reference"
+              },
+              "onset_offset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "offset_tp": 18,
+                "offset_mistimed": 0
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0047,
+                "max_abs": 0.0123,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.094,
+                "max_abs": 0.1136
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": []
+              }
+            },
+            "dev_02_scale_96": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 15,
+                "est": 15,
+                "tp": 15,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "15 matched",
+                "denominator": "15 estimated / 15 reference"
+              },
+              "onset_offset": {
+                "precision": 0.1333,
+                "recall": 0.1333,
+                "f1": 0.1333,
+                "offset_tp": 2,
+                "offset_mistimed": 13
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.004,
+                "max_abs": 0.0097,
+                "median_signed": -0.0027
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.0983,
+                "max_abs": 0.1298
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.55,
+                    "est_onset": 1.544,
+                    "ref_offset": 2.0,
+                    "est_offset": 2.091,
+                    "offset_error": 0.091
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.175,
+                    "est_onset": 2.172,
+                    "ref_offset": 2.625,
+                    "est_offset": 2.718,
+                    "offset_error": 0.093
+                  },
+                  {
+                    "pitch": 67,
+                    "ref_onset": 2.8,
+                    "est_onset": 2.799,
+                    "ref_offset": 3.25,
+                    "est_offset": 3.357,
+                    "offset_error": 0.107
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 3.425,
+                    "est_onset": 3.426,
+                    "ref_offset": 3.875,
+                    "est_offset": 3.972,
+                    "offset_error": 0.097
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 4.05,
+                    "est_onset": 4.043,
+                    "ref_offset": 4.5,
+                    "est_offset": 4.6,
+                    "offset_error": 0.1
+                  }
+                ]
+              }
+            },
+            "dev_03_repeated_notes": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 14,
+                "est": 14,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "14 matched",
+                "denominator": "14 estimated / 14 reference"
+              },
+              "onset_offset": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "offset_tp": 0,
+                "offset_mistimed": 14
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0066,
+                "max_abs": 0.0116,
+                "median_signed": 0.0019
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.116,
+                "max_abs": 0.1776
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.58,
+                    "est_offset": 0.755,
+                    "offset_error": 0.175
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.75,
+                    "est_onset": 0.755,
+                    "ref_offset": 1.03,
+                    "est_offset": 1.126,
+                    "offset_error": 0.096
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 1.2,
+                    "est_onset": 1.196,
+                    "ref_offset": 1.48,
+                    "est_offset": 1.567,
+                    "offset_error": 0.087
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 1.65,
+                    "est_onset": 1.66,
+                    "ref_offset": 1.93,
+                    "est_offset": 2.021,
+                    "offset_error": 0.091
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 2.1,
+                    "est_onset": 2.091,
+                    "ref_offset": 2.38,
+                    "est_offset": 2.463,
+                    "offset_error": 0.083
+                  }
+                ]
+              }
+            },
+            "dev_04_soft_sustained_noisy": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 4,
+                "est": 4,
+                "tp": 4,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "4 matched",
+                "denominator": "4 estimated / 4 reference"
+              },
+              "onset_offset": {
+                "precision": 0.75,
+                "recall": 0.75,
+                "f1": 0.75,
+                "offset_tp": 3,
+                "offset_mistimed": 1
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0058,
+                "max_abs": 0.0133,
+                "median_signed": -0.0006
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1492,
+                "max_abs": 0.3567
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 76,
+                    "ref_onset": 2.65,
+                    "est_onset": 2.637,
+                    "ref_offset": 4.05,
+                    "est_offset": 3.693,
+                    "offset_error": -0.357
+                  }
+                ]
+              }
+            },
+            "dev_05_tempo_drift": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 12,
+                "est": 12,
+                "tp": 11,
+                "fp": 1,
+                "fn": 1
+              },
+              "pitch_onset": {
+                "precision": 0.9167,
+                "recall": 0.9167,
+                "f1": 0.9167,
+                "numerator": "11 matched",
+                "denominator": "12 estimated / 12 reference"
+              },
+              "onset_offset": {
+                "precision": 0.5455,
+                "recall": 0.5,
+                "f1": 0.5217,
+                "offset_tp": 6,
+                "offset_mistimed": 5
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.007,
+                "max_abs": 0.0244,
+                "median_signed": 0.0001
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1375,
+                "max_abs": 0.4767
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 2.973,
+                    "offset": 3.453
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 65,
+                    "onset": 2.811,
+                    "offset": 2.892
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.871,
+                    "est_offset": 0.395,
+                    "offset_error": -0.477
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.696,
+                    "est_onset": 1.707,
+                    "ref_offset": 2.218,
+                    "est_offset": 2.103,
+                    "offset_error": -0.115
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.348,
+                    "est_onset": 2.335,
+                    "ref_offset": 2.848,
+                    "est_offset": 2.567,
+                    "offset_error": -0.281
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 4.15,
+                    "est_onset": 4.147,
+                    "ref_offset": 4.595,
+                    "est_offset": 4.484,
+                    "offset_error": -0.111
+                  },
+                  {
+                    "pitch": 72,
+                    "ref_onset": 4.706,
+                    "est_onset": 4.681,
+                    "ref_offset": 5.134,
+                    "est_offset": 5.262,
+                    "offset_error": 0.128
+                  }
+                ]
+              }
+            },
+            "dev_06_octaves": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 8,
+                "est": 5,
+                "tp": 5,
+                "fp": 0,
+                "fn": 3
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 0.625,
+                "f1": 0.7692,
+                "numerator": "5 matched",
+                "denominator": "5 estimated / 8 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6,
+                "recall": 0.375,
+                "f1": 0.4615,
+                "offset_tp": 3,
+                "offset_mistimed": 2
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0104,
+                "max_abs": 0.0214,
+                "median_signed": -0.006
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.2699,
+                "max_abs": 0.7517
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 74,
+                    "onset": 0.9,
+                    "offset": 1.7
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 1.5,
+                    "offset": 2.3
+                  },
+                  {
+                    "pitch": 77,
+                    "onset": 2.1,
+                    "offset": 2.9
+                  }
+                ],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 72,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.279,
+                    "ref_offset": 1.1,
+                    "est_offset": 0.348,
+                    "offset_error": -0.752
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 1.5,
+                    "est_onset": 1.498,
+                    "ref_offset": 2.3,
+                    "est_offset": 2.045,
+                    "offset_error": -0.255
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "per_fixture": {
+          "dev_01_triad_chords": {
+            "runtime_sec": 3.741,
+            "audio_duration_sec": 9.0,
+            "ref_notes": 18,
+            "est_notes_raw": 18,
+            "est_notes_clean": 18,
+            "bpm_est": 49.69,
+            "bpm_ref": 100,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "dev_02_scale_96": {
+            "runtime_sec": 0.617,
+            "audio_duration_sec": 11.3,
+            "ref_notes": 15,
+            "est_notes_raw": 15,
+            "est_notes_clean": 15,
+            "bpm_est": 95.7,
+            "bpm_ref": 96,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "dev_03_repeated_notes": {
+            "runtime_sec": 0.631,
+            "audio_duration_sec": 8.33,
+            "ref_notes": 14,
+            "est_notes_raw": 14,
+            "est_notes_clean": 14,
+            "bpm_est": 136.0,
+            "bpm_ref": 133,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "dev_04_soft_sustained_noisy": {
+            "runtime_sec": 0.355,
+            "audio_duration_sec": 5.85,
+            "ref_notes": 4,
+            "est_notes_raw": 4,
+            "est_notes_clean": 4,
+            "bpm_est": 117.45,
+            "bpm_ref": 80,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "E minor",
+            "key_ref": "C major"
+          },
+          "dev_05_tempo_drift": {
+            "runtime_sec": 0.446,
+            "audio_duration_sec": 6.934,
+            "ref_notes": 12,
+            "est_notes_raw": 12,
+            "est_notes_clean": 12,
+            "bpm_est": 107.67,
+            "bpm_ref": null,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "dev_06_octaves": {
+            "runtime_sec": 0.256,
+            "audio_duration_sec": 4.7,
+            "ref_notes": 8,
+            "est_notes_raw": 5,
+            "est_notes_clean": 5,
+            "bpm_est": 99.38,
+            "bpm_ref": 100,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "F major",
+            "key_ref": "C major"
+          }
+        },
+        "errors": {}
+      },
+      "eval": {
+        "backend": "basic_pitch",
+        "raw": {
+          "fixtures": 6,
+          "micro": {
+            "tp": 223,
+            "fp": 21,
+            "fn": 43,
+            "pitch_onset_precision": 0.9139,
+            "pitch_onset_recall": 0.8383,
+            "pitch_onset_f1": 0.8745,
+            "onset_offset_offset_accuracy": 0.5247,
+            "onset_offset_recall": 0.4398,
+            "onset_offset_f1": 0.4785
+          },
+          "per_fixture": {
+            "eval_01_minuet_c": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 93,
+                "est": 97,
+                "tp": 91,
+                "fp": 6,
+                "fn": 2
+              },
+              "pitch_onset": {
+                "precision": 0.9381,
+                "recall": 0.9785,
+                "f1": 0.9579,
+                "numerator": "91 matched",
+                "denominator": "97 estimated / 93 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6923,
+                "recall": 0.6774,
+                "f1": 0.6848,
+                "offset_tp": 63,
+                "offset_mistimed": 28
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0046,
+                "max_abs": 0.0146,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1032,
+                "max_abs": 1.029
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 7.276,
+                    "offset": 7.826
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 10.4,
+                    "offset": 10.675
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 65,
+                    "onset": 4.356,
+                    "offset": 4.67
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 7.527,
+                    "offset": 7.713
+                  },
+                  {
+                    "pitch": 69,
+                    "onset": 8.411,
+                    "offset": 8.736
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 13.15,
+                    "offset": 13.429
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 14.347,
+                    "offset": 14.684
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 67,
+                    "ref_onset": 1.025,
+                    "est_onset": 1.022,
+                    "ref_offset": 1.575,
+                    "est_offset": 1.335,
+                    "offset_error": -0.24
+                  },
+                  {
+                    "pitch": 72,
+                    "ref_onset": 1.649,
+                    "est_onset": 1.649,
+                    "ref_offset": 2.474,
+                    "est_offset": 2.265,
+                    "offset_error": -0.208
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 2.592,
+                    "est_onset": 2.59,
+                    "ref_offset": 2.867,
+                    "est_offset": 2.776,
+                    "offset_error": -0.091
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 4.149,
+                    "est_onset": 4.147,
+                    "ref_offset": 4.699,
+                    "est_offset": 4.217,
+                    "offset_error": -0.482
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 5.088,
+                    "est_onset": 5.088,
+                    "ref_offset": 5.338,
+                    "est_offset": 5.192,
+                    "offset_error": -0.146
+                  }
+                ]
+              }
+            },
+            "eval_02_waltz_g": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 78,
+                "est": 68,
+                "tp": 58,
+                "fp": 10,
+                "fn": 20
+              },
+              "pitch_onset": {
+                "precision": 0.8529,
+                "recall": 0.7436,
+                "f1": 0.7945,
+                "numerator": "58 matched",
+                "denominator": "68 estimated / 78 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6034,
+                "recall": 0.4487,
+                "f1": 0.5147,
+                "offset_tp": 35,
+                "offset_mistimed": 23
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0053,
+                "max_abs": 0.0188,
+                "median_signed": -0.0005
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.0884,
+                "max_abs": 0.7817
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 71,
+                    "onset": 0.402,
+                    "offset": 1.402
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.513,
+                    "offset": 2.013
+                  },
+                  {
+                    "pitch": 66,
+                    "onset": 2.618,
+                    "offset": 2.924
+                  },
+                  {
+                    "pitch": 59,
+                    "onset": 2.625,
+                    "offset": 2.93
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.179,
+                    "offset": 3.679
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 62,
+                    "onset": 1.219,
+                    "offset": 1.3
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 1.335,
+                    "offset": 1.416
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.904,
+                    "offset": 2.01
+                  },
+                  {
+                    "pitch": 66,
+                    "onset": 2.753,
+                    "offset": 2.95
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.519,
+                    "offset": 3.67
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.956,
+                    "est_onset": 0.952,
+                    "ref_offset": 1.262,
+                    "est_offset": 1.347,
+                    "offset_error": 0.085
+                  },
+                  {
+                    "pitch": 62,
+                    "ref_onset": 0.956,
+                    "est_onset": 0.952,
+                    "ref_offset": 1.262,
+                    "est_offset": 1.033,
+                    "offset_error": -0.229
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 1.512,
+                    "est_onset": 1.509,
+                    "ref_offset": 1.818,
+                    "est_offset": 1.753,
+                    "offset_error": -0.065
+                  },
+                  {
+                    "pitch": 63,
+                    "ref_onset": 2.625,
+                    "est_onset": 2.625,
+                    "ref_offset": 2.93,
+                    "est_offset": 2.811,
+                    "offset_error": -0.12
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 3.73,
+                    "est_onset": 3.74,
+                    "ref_offset": 4.73,
+                    "est_offset": 3.949,
+                    "offset_error": -0.782
+                  }
+                ]
+              }
+            },
+            "eval_03_repeated_chords": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 32,
+                "est": 32,
+                "tp": 32,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "32 matched",
+                "denominator": "32 estimated / 32 reference"
+              },
+              "onset_offset": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "offset_tp": 0,
+                "offset_mistimed": 32
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0047,
+                "max_abs": 0.0112,
+                "median_signed": 0.0011
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1149,
+                "max_abs": 0.1636
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.65,
+                    "offset_error": 0.13
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.638,
+                    "offset_error": 0.118
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.29,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.592,
+                    "offset_error": 0.072
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.8,
+                    "est_onset": 0.801,
+                    "ref_offset": 1.02,
+                    "est_offset": 1.138,
+                    "offset_error": 0.118
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.8,
+                    "est_onset": 0.801,
+                    "ref_offset": 1.02,
+                    "est_offset": 1.138,
+                    "offset_error": 0.118
+                  }
+                ]
+              }
+            },
+            "eval_04_rubato_sustain": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 11,
+                "est": 11,
+                "tp": 9,
+                "fp": 2,
+                "fn": 2
+              },
+              "pitch_onset": {
+                "precision": 0.8182,
+                "recall": 0.8182,
+                "f1": 0.8182,
+                "numerator": "9 matched",
+                "denominator": "11 estimated / 11 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6667,
+                "recall": 0.5455,
+                "f1": 0.6,
+                "offset_tp": 6,
+                "offset_mistimed": 3
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0051,
+                "max_abs": 0.0143,
+                "median_signed": -0.0016
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.4589,
+                "max_abs": 1.517
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 0.5,
+                    "offset": 2.1
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.7,
+                    "offset": 5.5
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 48,
+                    "onset": 8.562,
+                    "offset": 8.829
+                  },
+                  {
+                    "pitch": 48,
+                    "onset": 9.107,
+                    "offset": 9.839
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 72,
+                    "ref_onset": 5.7,
+                    "est_onset": 5.691,
+                    "ref_offset": 7.9,
+                    "est_offset": 7.063,
+                    "offset_error": -0.837
+                  },
+                  {
+                    "pitch": 48,
+                    "ref_onset": 7.0,
+                    "est_onset": 7.005,
+                    "ref_offset": 9.8,
+                    "est_offset": 8.283,
+                    "offset_error": -1.517
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 9.4,
+                    "est_onset": 9.398,
+                    "ref_offset": 11.0,
+                    "est_offset": 9.968,
+                    "offset_error": -1.032
+                  }
+                ]
+              }
+            },
+            "eval_05_soft_noisy": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 28,
+                "est": 25,
+                "tp": 23,
+                "fp": 2,
+                "fn": 5
+              },
+              "pitch_onset": {
+                "precision": 0.92,
+                "recall": 0.8214,
+                "f1": 0.8679,
+                "numerator": "23 matched",
+                "denominator": "25 estimated / 28 reference"
+              },
+              "onset_offset": {
+                "precision": 0.3478,
+                "recall": 0.2857,
+                "f1": 0.3137,
+                "offset_tp": 8,
+                "offset_mistimed": 15
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0034,
+                "max_abs": 0.0075,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.6601,
+                "max_abs": 1.3619
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 76,
+                    "onset": 0.403,
+                    "offset": 1.01
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.113,
+                    "offset": 1.721
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 6.115,
+                    "offset": 6.722
+                  },
+                  {
+                    "pitch": 72,
+                    "onset": 8.967,
+                    "offset": 10.396
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 8.968,
+                    "offset": 9.575
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 60,
+                    "onset": 0.72,
+                    "offset": 0.859
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 6.587,
+                    "offset": 6.668
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 67,
+                    "ref_onset": 0.4,
+                    "est_onset": 0.395,
+                    "ref_offset": 1.829,
+                    "est_offset": 0.476,
+                    "offset_error": -1.353
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.402,
+                    "est_onset": 0.406,
+                    "ref_offset": 1.831,
+                    "est_offset": 0.569,
+                    "offset_error": -1.262
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 0.405,
+                    "est_onset": 0.406,
+                    "ref_offset": 1.833,
+                    "est_offset": 1.3,
+                    "offset_error": -0.533
+                  },
+                  {
+                    "pitch": 76,
+                    "ref_onset": 3.253,
+                    "est_onset": 3.252,
+                    "ref_offset": 3.86,
+                    "est_offset": 3.322,
+                    "offset_error": -0.539
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 3.256,
+                    "est_onset": 3.252,
+                    "ref_offset": 4.685,
+                    "est_offset": 3.357,
+                    "offset_error": -1.328
+                  }
+                ]
+              }
+            },
+            "eval_06_octaves": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 24,
+                "est": 11,
+                "tp": 10,
+                "fp": 1,
+                "fn": 14
+              },
+              "pitch_onset": {
+                "precision": 0.9091,
+                "recall": 0.4167,
+                "f1": 0.5714,
+                "numerator": "10 matched",
+                "denominator": "11 estimated / 24 reference"
+              },
+              "onset_offset": {
+                "precision": 0.5,
+                "recall": 0.2083,
+                "f1": 0.2941,
+                "offset_tp": 5,
+                "offset_mistimed": 5
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0044,
+                "max_abs": 0.0094,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1983,
+                "max_abs": 0.4795
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 60,
+                    "onset": 0.3,
+                    "offset": 0.81
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 0.3,
+                    "offset": 1.32
+                  },
+                  {
+                    "pitch": 72,
+                    "onset": 0.3,
+                    "offset": 0.81
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 0.9,
+                    "offset": 1.41
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 1.5,
+                    "offset": 2.52
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 55,
+                    "onset": 3.31,
+                    "offset": 3.775
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 62,
+                    "ref_onset": 0.9,
+                    "est_onset": 0.894,
+                    "ref_offset": 1.41,
+                    "est_offset": 0.987,
+                    "offset_error": -0.423
+                  },
+                  {
+                    "pitch": 48,
+                    "ref_onset": 1.5,
+                    "est_onset": 1.498,
+                    "ref_offset": 2.52,
+                    "est_offset": 2.312,
+                    "offset_error": -0.208
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.1,
+                    "est_onset": 2.091,
+                    "ref_offset": 2.61,
+                    "est_offset": 2.184,
+                    "offset_error": -0.426
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 2.7,
+                    "est_onset": 2.695,
+                    "ref_offset": 3.72,
+                    "est_offset": 3.24,
+                    "offset_error": -0.48
+                  },
+                  {
+                    "pitch": 62,
+                    "ref_onset": 4.5,
+                    "est_onset": 4.496,
+                    "ref_offset": 5.01,
+                    "est_offset": 5.134,
+                    "offset_error": 0.124
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "after_cleaning": {
+          "fixtures": 6,
+          "micro": {
+            "tp": 223,
+            "fp": 21,
+            "fn": 43,
+            "pitch_onset_precision": 0.9139,
+            "pitch_onset_recall": 0.8383,
+            "pitch_onset_f1": 0.8745,
+            "onset_offset_offset_accuracy": 0.5247,
+            "onset_offset_recall": 0.4398,
+            "onset_offset_f1": 0.4785
+          },
+          "per_fixture": {
+            "eval_01_minuet_c": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 93,
+                "est": 97,
+                "tp": 91,
+                "fp": 6,
+                "fn": 2
+              },
+              "pitch_onset": {
+                "precision": 0.9381,
+                "recall": 0.9785,
+                "f1": 0.9579,
+                "numerator": "91 matched",
+                "denominator": "97 estimated / 93 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6923,
+                "recall": 0.6774,
+                "f1": 0.6848,
+                "offset_tp": 63,
+                "offset_mistimed": 28
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0046,
+                "max_abs": 0.0146,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1032,
+                "max_abs": 1.029
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 7.276,
+                    "offset": 7.826
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 10.4,
+                    "offset": 10.675
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 65,
+                    "onset": 4.356,
+                    "offset": 4.67
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 7.527,
+                    "offset": 7.713
+                  },
+                  {
+                    "pitch": 69,
+                    "onset": 8.411,
+                    "offset": 8.736
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 13.15,
+                    "offset": 13.429
+                  },
+                  {
+                    "pitch": 67,
+                    "onset": 14.347,
+                    "offset": 14.684
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 67,
+                    "ref_onset": 1.025,
+                    "est_onset": 1.022,
+                    "ref_offset": 1.575,
+                    "est_offset": 1.335,
+                    "offset_error": -0.24
+                  },
+                  {
+                    "pitch": 72,
+                    "ref_onset": 1.649,
+                    "est_onset": 1.649,
+                    "ref_offset": 2.474,
+                    "est_offset": 2.265,
+                    "offset_error": -0.208
+                  },
+                  {
+                    "pitch": 71,
+                    "ref_onset": 2.592,
+                    "est_onset": 2.59,
+                    "ref_offset": 2.867,
+                    "est_offset": 2.776,
+                    "offset_error": -0.091
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 4.149,
+                    "est_onset": 4.147,
+                    "ref_offset": 4.699,
+                    "est_offset": 4.217,
+                    "offset_error": -0.482
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 5.088,
+                    "est_onset": 5.088,
+                    "ref_offset": 5.338,
+                    "est_offset": 5.192,
+                    "offset_error": -0.146
+                  }
+                ]
+              }
+            },
+            "eval_02_waltz_g": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 78,
+                "est": 68,
+                "tp": 58,
+                "fp": 10,
+                "fn": 20
+              },
+              "pitch_onset": {
+                "precision": 0.8529,
+                "recall": 0.7436,
+                "f1": 0.7945,
+                "numerator": "58 matched",
+                "denominator": "68 estimated / 78 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6034,
+                "recall": 0.4487,
+                "f1": 0.5147,
+                "offset_tp": 35,
+                "offset_mistimed": 23
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0053,
+                "max_abs": 0.0188,
+                "median_signed": -0.0005
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.0884,
+                "max_abs": 0.7817
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 71,
+                    "onset": 0.402,
+                    "offset": 1.402
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.513,
+                    "offset": 2.013
+                  },
+                  {
+                    "pitch": 66,
+                    "onset": 2.618,
+                    "offset": 2.924
+                  },
+                  {
+                    "pitch": 59,
+                    "onset": 2.625,
+                    "offset": 2.93
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.179,
+                    "offset": 3.679
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 62,
+                    "onset": 1.219,
+                    "offset": 1.3
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 1.335,
+                    "offset": 1.416
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.904,
+                    "offset": 2.01
+                  },
+                  {
+                    "pitch": 66,
+                    "onset": 2.753,
+                    "offset": 2.95
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.519,
+                    "offset": 3.67
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.956,
+                    "est_onset": 0.952,
+                    "ref_offset": 1.262,
+                    "est_offset": 1.347,
+                    "offset_error": 0.085
+                  },
+                  {
+                    "pitch": 62,
+                    "ref_onset": 0.956,
+                    "est_onset": 0.952,
+                    "ref_offset": 1.262,
+                    "est_offset": 1.033,
+                    "offset_error": -0.229
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 1.512,
+                    "est_onset": 1.509,
+                    "ref_offset": 1.818,
+                    "est_offset": 1.753,
+                    "offset_error": -0.065
+                  },
+                  {
+                    "pitch": 63,
+                    "ref_onset": 2.625,
+                    "est_onset": 2.625,
+                    "ref_offset": 2.93,
+                    "est_offset": 2.811,
+                    "offset_error": -0.12
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 3.73,
+                    "est_onset": 3.74,
+                    "ref_offset": 4.73,
+                    "est_offset": 3.949,
+                    "offset_error": -0.782
+                  }
+                ]
+              }
+            },
+            "eval_03_repeated_chords": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 32,
+                "est": 32,
+                "tp": 32,
+                "fp": 0,
+                "fn": 0
+              },
+              "pitch_onset": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "numerator": "32 matched",
+                "denominator": "32 estimated / 32 reference"
+              },
+              "onset_offset": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "offset_tp": 0,
+                "offset_mistimed": 32
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0047,
+                "max_abs": 0.0112,
+                "median_signed": 0.0011
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1149,
+                "max_abs": 0.1636
+              },
+              "examples": {
+                "missed": [],
+                "extra": [],
+                "mistimed": [
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.65,
+                    "offset_error": 0.13
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.302,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.638,
+                    "offset_error": 0.118
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 0.3,
+                    "est_onset": 0.29,
+                    "ref_offset": 0.52,
+                    "est_offset": 0.592,
+                    "offset_error": 0.072
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 0.8,
+                    "est_onset": 0.801,
+                    "ref_offset": 1.02,
+                    "est_offset": 1.138,
+                    "offset_error": 0.118
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.8,
+                    "est_onset": 0.801,
+                    "ref_offset": 1.02,
+                    "est_offset": 1.138,
+                    "offset_error": 0.118
+                  }
+                ]
+              }
+            },
+            "eval_04_rubato_sustain": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 11,
+                "est": 11,
+                "tp": 9,
+                "fp": 2,
+                "fn": 2
+              },
+              "pitch_onset": {
+                "precision": 0.8182,
+                "recall": 0.8182,
+                "f1": 0.8182,
+                "numerator": "9 matched",
+                "denominator": "11 estimated / 11 reference"
+              },
+              "onset_offset": {
+                "precision": 0.6667,
+                "recall": 0.5455,
+                "f1": 0.6,
+                "offset_tp": 6,
+                "offset_mistimed": 3
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0051,
+                "max_abs": 0.0143,
+                "median_signed": -0.0016
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.4589,
+                "max_abs": 1.517
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 67,
+                    "onset": 0.5,
+                    "offset": 2.1
+                  },
+                  {
+                    "pitch": 71,
+                    "onset": 3.7,
+                    "offset": 5.5
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 48,
+                    "onset": 8.562,
+                    "offset": 8.829
+                  },
+                  {
+                    "pitch": 48,
+                    "onset": 9.107,
+                    "offset": 9.839
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 72,
+                    "ref_onset": 5.7,
+                    "est_onset": 5.691,
+                    "ref_offset": 7.9,
+                    "est_offset": 7.063,
+                    "offset_error": -0.837
+                  },
+                  {
+                    "pitch": 48,
+                    "ref_onset": 7.0,
+                    "est_onset": 7.005,
+                    "ref_offset": 9.8,
+                    "est_offset": 8.283,
+                    "offset_error": -1.517
+                  },
+                  {
+                    "pitch": 69,
+                    "ref_onset": 9.4,
+                    "est_onset": 9.398,
+                    "ref_offset": 11.0,
+                    "est_offset": 9.968,
+                    "offset_error": -1.032
+                  }
+                ]
+              }
+            },
+            "eval_05_soft_noisy": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 28,
+                "est": 25,
+                "tp": 23,
+                "fp": 2,
+                "fn": 5
+              },
+              "pitch_onset": {
+                "precision": 0.92,
+                "recall": 0.8214,
+                "f1": 0.8679,
+                "numerator": "23 matched",
+                "denominator": "25 estimated / 28 reference"
+              },
+              "onset_offset": {
+                "precision": 0.3478,
+                "recall": 0.2857,
+                "f1": 0.3137,
+                "offset_tp": 8,
+                "offset_mistimed": 15
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0034,
+                "max_abs": 0.0075,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.6601,
+                "max_abs": 1.3619
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 76,
+                    "onset": 0.403,
+                    "offset": 1.01
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 1.113,
+                    "offset": 1.721
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 6.115,
+                    "offset": 6.722
+                  },
+                  {
+                    "pitch": 72,
+                    "onset": 8.967,
+                    "offset": 10.396
+                  },
+                  {
+                    "pitch": 76,
+                    "onset": 8.968,
+                    "offset": 9.575
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 60,
+                    "onset": 0.72,
+                    "offset": 0.859
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 6.587,
+                    "offset": 6.668
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 67,
+                    "ref_onset": 0.4,
+                    "est_onset": 0.395,
+                    "ref_offset": 1.829,
+                    "est_offset": 0.476,
+                    "offset_error": -1.353
+                  },
+                  {
+                    "pitch": 60,
+                    "ref_onset": 0.402,
+                    "est_onset": 0.406,
+                    "ref_offset": 1.831,
+                    "est_offset": 0.569,
+                    "offset_error": -1.262
+                  },
+                  {
+                    "pitch": 64,
+                    "ref_onset": 0.405,
+                    "est_onset": 0.406,
+                    "ref_offset": 1.833,
+                    "est_offset": 1.3,
+                    "offset_error": -0.533
+                  },
+                  {
+                    "pitch": 76,
+                    "ref_onset": 3.253,
+                    "est_onset": 3.252,
+                    "ref_offset": 3.86,
+                    "est_offset": 3.322,
+                    "offset_error": -0.539
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 3.256,
+                    "est_onset": 3.252,
+                    "ref_offset": 4.685,
+                    "est_offset": 3.357,
+                    "offset_error": -1.328
+                  }
+                ]
+              }
+            },
+            "eval_06_octaves": {
+              "tolerances": {
+                "onset_sec": 0.05,
+                "offset_sec": 0.05,
+                "offset_ratio": 0.2
+              },
+              "counts": {
+                "ref": 24,
+                "est": 11,
+                "tp": 10,
+                "fp": 1,
+                "fn": 14
+              },
+              "pitch_onset": {
+                "precision": 0.9091,
+                "recall": 0.4167,
+                "f1": 0.5714,
+                "numerator": "10 matched",
+                "denominator": "11 estimated / 24 reference"
+              },
+              "onset_offset": {
+                "precision": 0.5,
+                "recall": 0.2083,
+                "f1": 0.2941,
+                "offset_tp": 5,
+                "offset_mistimed": 5
+              },
+              "onset_error_sec": {
+                "mean_abs": 0.0044,
+                "max_abs": 0.0094,
+                "median_signed": -0.0023
+              },
+              "offset_error_sec": {
+                "mean_abs": 0.1983,
+                "max_abs": 0.4795
+              },
+              "examples": {
+                "missed": [
+                  {
+                    "pitch": 60,
+                    "onset": 0.3,
+                    "offset": 0.81
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 0.3,
+                    "offset": 1.32
+                  },
+                  {
+                    "pitch": 72,
+                    "onset": 0.3,
+                    "offset": 0.81
+                  },
+                  {
+                    "pitch": 74,
+                    "onset": 0.9,
+                    "offset": 1.41
+                  },
+                  {
+                    "pitch": 60,
+                    "onset": 1.5,
+                    "offset": 2.52
+                  }
+                ],
+                "extra": [
+                  {
+                    "pitch": 55,
+                    "onset": 3.31,
+                    "offset": 3.775
+                  }
+                ],
+                "mistimed": [
+                  {
+                    "pitch": 62,
+                    "ref_onset": 0.9,
+                    "est_onset": 0.894,
+                    "ref_offset": 1.41,
+                    "est_offset": 0.987,
+                    "offset_error": -0.423
+                  },
+                  {
+                    "pitch": 48,
+                    "ref_onset": 1.5,
+                    "est_onset": 1.498,
+                    "ref_offset": 2.52,
+                    "est_offset": 2.312,
+                    "offset_error": -0.208
+                  },
+                  {
+                    "pitch": 65,
+                    "ref_onset": 2.1,
+                    "est_onset": 2.091,
+                    "ref_offset": 2.61,
+                    "est_offset": 2.184,
+                    "offset_error": -0.426
+                  },
+                  {
+                    "pitch": 55,
+                    "ref_onset": 2.7,
+                    "est_onset": 2.695,
+                    "ref_offset": 3.72,
+                    "est_offset": 3.24,
+                    "offset_error": -0.48
+                  },
+                  {
+                    "pitch": 62,
+                    "ref_onset": 4.5,
+                    "est_onset": 4.496,
+                    "ref_offset": 5.01,
+                    "est_offset": 5.134,
+                    "offset_error": 0.124
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "per_fixture": {
+          "eval_01_minuet_c": {
+            "runtime_sec": 1.314,
+            "audio_duration_sec": 22.135,
+            "ref_notes": 93,
+            "est_notes_raw": 97,
+            "est_notes_clean": 97,
+            "bpm_est": 95.7,
+            "bpm_ref": 96,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "eval_02_waltz_g": {
+            "runtime_sec": 0.966,
+            "audio_duration_sec": 15.474,
+            "ref_notes": 78,
+            "est_notes_raw": 68,
+            "est_notes_clean": 68,
+            "bpm_est": 107.67,
+            "bpm_ref": 108,
+            "meter_est": "4/4",
+            "meter_ref": "3/4",
+            "key_est": "G major",
+            "key_ref": "G major"
+          },
+          "eval_03_repeated_chords": {
+            "runtime_sec": 0.577,
+            "audio_duration_sec": 9.21,
+            "ref_notes": 32,
+            "est_notes_raw": 32,
+            "est_notes_clean": 32,
+            "bpm_est": 117.45,
+            "bpm_ref": 92,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "G major",
+            "key_ref": "C major"
+          },
+          "eval_04_rubato_sustain": {
+            "runtime_sec": 0.9,
+            "audio_duration_sec": 15.4,
+            "ref_notes": 11,
+            "est_notes_raw": 11,
+            "est_notes_clean": 11,
+            "bpm_est": 99.38,
+            "bpm_ref": null,
+            "meter_est": "3/4",
+            "meter_ref": "4/4",
+            "key_est": "G major",
+            "key_ref": "C major"
+          },
+          "eval_05_soft_noisy": {
+            "runtime_sec": 0.849,
+            "audio_duration_sec": 13.525,
+            "ref_notes": 28,
+            "est_notes_raw": 25,
+            "est_notes_clean": 25,
+            "bpm_est": 83.35,
+            "bpm_ref": 84,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          },
+          "eval_06_octaves": {
+            "runtime_sec": 0.447,
+            "audio_duration_sec": 6.81,
+            "ref_notes": 24,
+            "est_notes_raw": 11,
+            "est_notes_clean": 11,
+            "bpm_est": 99.38,
+            "bpm_ref": 100,
+            "meter_est": "4/4",
+            "meter_ref": "4/4",
+            "key_est": "C major",
+            "key_ref": "C major"
+          }
+        },
+        "errors": {}
+      }
+    },
+    "bytedance_piano": {
+      "dev": {
+        "backend": "bytedance_piano",
+        "raw": {
+          "fixtures": 0,
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "pitch_onset_precision": 0.0,
+            "pitch_onset_recall": 0.0,
+            "pitch_onset_f1": 0.0,
+            "onset_offset_offset_accuracy": 0.0,
+            "onset_offset_recall": 0.0,
+            "onset_offset_f1": 0.0
+          },
+          "per_fixture": {}
+        },
+        "after_cleaning": {
+          "fixtures": 0,
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "pitch_onset_precision": 0.0,
+            "pitch_onset_recall": 0.0,
+            "pitch_onset_f1": 0.0,
+            "onset_offset_offset_accuracy": 0.0,
+            "onset_offset_recall": 0.0,
+            "onset_offset_f1": 0.0
+          },
+          "per_fixture": {}
+        },
+        "per_fixture": {},
+        "errors": {
+          "dev_01_triad_chords": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "dev_02_scale_96": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "dev_03_repeated_notes": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "dev_04_soft_sustained_noisy": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "dev_05_tempo_drift": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "dev_06_octaves": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model."
+        }
+      },
+      "eval": {
+        "backend": "bytedance_piano",
+        "raw": {
+          "fixtures": 0,
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "pitch_onset_precision": 0.0,
+            "pitch_onset_recall": 0.0,
+            "pitch_onset_f1": 0.0,
+            "onset_offset_offset_accuracy": 0.0,
+            "onset_offset_recall": 0.0,
+            "onset_offset_f1": 0.0
+          },
+          "per_fixture": {}
+        },
+        "after_cleaning": {
+          "fixtures": 0,
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "pitch_onset_precision": 0.0,
+            "pitch_onset_recall": 0.0,
+            "pitch_onset_f1": 0.0,
+            "onset_offset_offset_accuracy": 0.0,
+            "onset_offset_recall": 0.0,
+            "onset_offset_f1": 0.0
+          },
+          "per_fixture": {}
+        },
+        "per_fixture": {},
+        "errors": {
+          "eval_01_minuet_c": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "eval_02_waltz_g": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "eval_03_repeated_chords": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "eval_04_rubato_sustain": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "eval_05_soft_noisy": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model.",
+          "eval_06_octaves": "ByteDance piano checkpoint is not available. The documented Zenodo URL returned HTTP 500 on 2026-12-17: https://zenodo.org/record/4034264/files/CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1\nPlace the ~165 MB checkpoint at C:\\Users\\Manjay Dangol\\piano_transcription_inference_data\\note_F1=0.9677_pedal_F1=0.9186.pth (or set SC_PIANO_CHECKPOINT) and retry. No benchmark result is reported for this model."
+        }
+      }
+    }
+  }
+}

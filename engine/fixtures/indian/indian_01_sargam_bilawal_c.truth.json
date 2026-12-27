@@ -1,0 +1,122 @@
+{
+  "name": "indian_01_sargam_bilawal_c",
+  "label": "Bilawal (C major) ascending/descending Sargam",
+  "duration_sec": 9.905,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "bpm": 96.0,
+  "meter": "4/4",
+  "key": "C major",
+  "sa": "C",
+  "thaat": "bilawal",
+  "sargam": [
+    "Sa",
+    "Re",
+    "Ga",
+    "Ma",
+    "Pa",
+    "Dha",
+    "Ni",
+    "Sa'",
+    "Ni",
+    "Dha",
+    "Pa",
+    "Ma",
+    "Ga",
+    "Re",
+    "Sa"
+  ],
+  "notes": [
+    {
+      "pitch": 60,
+      "onset": 0.18,
+      "offset": 0.6925,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 0.805,
+      "offset": 1.3175,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 64,
+      "onset": 1.43,
+      "offset": 1.9425,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 65,
+      "onset": 2.055,
+      "offset": 2.5675,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 67,
+      "onset": 2.68,
+      "offset": 3.1925,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 69,
+      "onset": 3.305,
+      "offset": 3.8175,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 71,
+      "onset": 3.93,
+      "offset": 4.4425,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 72,
+      "onset": 4.555,
+      "offset": 5.0675,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 71,
+      "onset": 5.18,
+      "offset": 5.6925,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 69,
+      "onset": 5.805,
+      "offset": 6.3175,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 67,
+      "onset": 6.43,
+      "offset": 6.9425,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 65,
+      "onset": 7.055,
+      "offset": 7.5675,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 64,
+      "onset": 7.68,
+      "offset": 8.1925,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 8.305,
+      "offset": 8.8175,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 60,
+      "onset": 8.93,
+      "offset": 9.4425,
+      "velocity": 0.72
+    }
+  ]
+}

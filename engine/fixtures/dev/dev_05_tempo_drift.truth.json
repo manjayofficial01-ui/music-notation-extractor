@@ -1,0 +1,87 @@
+{
+  "name": "dev_05_tempo_drift",
+  "duration_sec": 6.934,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 48,
+      "onset": 0.3,
+      "offset": 1.4429,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 0.8714,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 62,
+      "onset": 1.0143,
+      "offset": 1.5597,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 48,
+      "onset": 1.6961,
+      "offset": 2.7396,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 64,
+      "onset": 1.6961,
+      "offset": 2.2178,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 65,
+      "onset": 2.3483,
+      "offset": 2.8483,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 55,
+      "onset": 2.9733,
+      "offset": 3.9333,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 67,
+      "onset": 2.9733,
+      "offset": 3.4533,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 69,
+      "onset": 3.5733,
+      "offset": 4.0348,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 55,
+      "onset": 4.1502,
+      "offset": 5.0391,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 71,
+      "onset": 4.1502,
+      "offset": 4.5946,
+      "velocity": 0.68
+    },
+    {
+      "pitch": 72,
+      "onset": 4.7058,
+      "offset": 5.1343,
+      "velocity": 0.68
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": null,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "tempo_variation",
+  "description": "Melody and bass with tempo drift 84->112 BPM"
+}

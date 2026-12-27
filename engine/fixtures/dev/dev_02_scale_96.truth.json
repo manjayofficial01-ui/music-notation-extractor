@@ -1,0 +1,105 @@
+{
+  "name": "dev_02_scale_96",
+  "duration_sec": 11.3,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 60,
+      "onset": 0.3,
+      "offset": 0.75,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 62,
+      "onset": 0.925,
+      "offset": 1.375,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 64,
+      "onset": 1.55,
+      "offset": 2.0,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 65,
+      "onset": 2.175,
+      "offset": 2.625,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 67,
+      "onset": 2.8,
+      "offset": 3.25,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 69,
+      "onset": 3.425,
+      "offset": 3.875,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 71,
+      "onset": 4.05,
+      "offset": 4.5,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 72,
+      "onset": 4.675,
+      "offset": 5.125,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 71,
+      "onset": 5.3,
+      "offset": 5.75,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 69,
+      "onset": 5.925,
+      "offset": 6.375,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 67,
+      "onset": 6.55,
+      "offset": 7.0,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 65,
+      "onset": 7.175,
+      "offset": 7.625,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 64,
+      "onset": 7.8,
+      "offset": 8.25,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 62,
+      "onset": 8.425,
+      "offset": 8.875,
+      "velocity": 0.65
+    },
+    {
+      "pitch": 60,
+      "onset": 9.05,
+      "offset": 9.5,
+      "velocity": 0.65
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "single_line",
+  "description": "C major scale up and down, quarter notes"
+}

@@ -1,0 +1,183 @@
+{
+  "name": "eval_05_soft_noisy",
+  "duration_sec": 13.525,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": 20.0,
+  "notes": [
+    {
+      "pitch": 67,
+      "onset": 0.4002,
+      "offset": 1.8288,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 60,
+      "onset": 0.4024,
+      "offset": 1.831,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 76,
+      "onset": 0.4027,
+      "offset": 1.0098,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 64,
+      "onset": 0.4048,
+      "offset": 1.8334,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 74,
+      "onset": 1.1135,
+      "offset": 1.7206,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 72,
+      "onset": 1.8271,
+      "offset": 2.4342,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 71,
+      "onset": 2.547,
+      "offset": 3.1541,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 76,
+      "onset": 3.2533,
+      "offset": 3.8604,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 65,
+      "onset": 3.2564,
+      "offset": 4.685,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 72,
+      "onset": 3.2571,
+      "offset": 4.6857,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 69,
+      "onset": 3.2596,
+      "offset": 4.6882,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 74,
+      "onset": 3.9677,
+      "offset": 4.5748,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 72,
+      "onset": 4.6858,
+      "offset": 5.2929,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 71,
+      "onset": 5.4021,
+      "offset": 6.0092,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 67,
+      "onset": 6.1094,
+      "offset": 7.538,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 64,
+      "onset": 6.1126,
+      "offset": 7.5412,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 76,
+      "onset": 6.1146,
+      "offset": 6.7217,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 60,
+      "onset": 6.1167,
+      "offset": 7.5453,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 74,
+      "onset": 6.8255,
+      "offset": 7.4326,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 72,
+      "onset": 7.5411,
+      "offset": 8.1482,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 71,
+      "onset": 8.2578,
+      "offset": 8.8649,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 72,
+      "onset": 8.9669,
+      "offset": 10.3955,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 76,
+      "onset": 8.9683,
+      "offset": 9.5754,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 65,
+      "onset": 8.9703,
+      "offset": 10.3989,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 69,
+      "onset": 8.971,
+      "offset": 10.3996,
+      "velocity": 0.33
+    },
+    {
+      "pitch": 74,
+      "onset": 9.6891,
+      "offset": 10.2962,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 72,
+      "onset": 10.4001,
+      "offset": 11.0072,
+      "velocity": 0.36
+    },
+    {
+      "pitch": 71,
+      "onset": 11.1181,
+      "offset": 11.7252,
+      "velocity": 0.36
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 84,
+  "meter": "4/4",
+  "key": "C major",
+  "category": "soft_noisy",
+  "description": "Soft chords and melody with 20 dB noise"
+}

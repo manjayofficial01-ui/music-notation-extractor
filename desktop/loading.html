@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>music-notation-extractor</title>
+    <style>
+      :root {
+        --paper: #f4f0e7;
+        --surface: #fffdf8;
+        --ink: #1d1a15;
+        --muted: #6c6456;
+        --line: #ded6c6;
+        --accent: #175c54;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+      }
+      .panel {
+        width: min(460px, calc(100% - 48px));
+        padding: 36px 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        text-align: center;
+      }
+      .mark {
+        display: block;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 18px;
+        border-radius: 14px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 26px;
+        letter-spacing: -0.01em;
+      }
+      p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+      .bar {
+        width: 180px;
+        height: 4px;
+        margin: 22px auto 14px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #ece5d7;
+      }
+      .bar::after {
+        content: '';
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--accent);
+        animation: slide 1.15s ease-in-out infinite;
+      }
+      @keyframes slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+      .small { font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="panel">
+      <img class="mark" src="assets/icon.png" alt="" width="56" height="56" />
+      <h1>music-notation-extractor</h1>
+      <p>Starting the local analysis engine…</p>
+      <div class="bar" role="progressbar" aria-label="Starting"></div>
+      <p class="small">The first start can take a few seconds while the note model loads.</p>
+    </main>
+  </body>
+</html>

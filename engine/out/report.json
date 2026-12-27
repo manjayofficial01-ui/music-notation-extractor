@@ -1,0 +1,42 @@
+{
+  "engine_version": "0.6.0",
+  "created_utc": "2026-12-25T18:13:32Z",
+  "python": "3.12.14",
+  "input_file": "input.wav",
+  "config": {
+    "backend": "basic_pitch",
+    "mode": "solo_piano",
+    "onset_threshold": 0.6,
+    "frame_threshold": 0.75,
+    "minimum_note_ms": 58.0,
+    "minimum_frequency": null,
+    "maximum_frequency": null,
+    "melodia_trick": true,
+    "device": "cpu",
+    "pitch_hold_ms": 120.0
+  },
+  "settings": {
+    "time_signature": "7/8",
+    "key": null,
+    "tempo_bpm": null,
+    "grid": 16,
+    "triplets": false,
+    "pickup_beats": null,
+    "min_confidence": 0.35,
+    "reduce_harmonic_bleed": true,
+    "min_note_ms": 50.0,
+    "meter_changes": [],
+    "key_changes": [],
+    "beat_origin": null,
+    "emit_dynamics": false,
+    "emit_chord_symbols": true,
+    "chord_overrides": {},
+    "title": null
+  },
+  "stages": {},
+  "warnings": [],
+  "errors": [
+    "MediaError: File not found: input.wav"
+  ],
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\000000 Lab\\AiMusicNotationDetection\\engine\\sc_engine\\pipeline.py\", line 111, in run_pipeline\n    media_info = stage(\"extracting\", lambda: probe_media(input_path))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\000000 Lab\\AiMusicNotationDetection\\engine\\sc_engine\\pipeline.py\", line 105, in stage\n    result = fn()\n             ^^^^\n  File \"D:\\000000 Lab\\AiMusicNotationDetection\\engine\\sc_engine\\pipeline.py\", line 111, in <lambda>\n    media_info = stage(\"extracting\", lambda: probe_media(input_path))\n                                             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\000000 Lab\\AiMusicNotationDetection\\engine\\sc_engine\\media.py\", line 105, in probe_media\n    raise MediaError(f\"File not found: {path}\")\nsc_engine.media.MediaError: File not found: input.wav\n"
+}

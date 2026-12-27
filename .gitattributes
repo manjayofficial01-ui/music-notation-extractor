@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.sf2 binary
+*.wav binary
+*.pdf binary
+*.pth binary
+*.onnx binary
+*.exe binary

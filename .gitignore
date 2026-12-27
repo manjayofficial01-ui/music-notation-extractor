@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.uv_cache/
+
+# Node / frontend / build output
+node_modules/
+dist/
+frontend/dist/
+frontend/public/worklets/
+
+# Desktop shell build output & local installers (distributed via GitHub Releases)
+desktop/release/
+desktop/release-*/
+desktop/backend-dist/
+desktop/backend-dist-*/
+desktop/build/
+
+# Local secrets / environment overrides
+.env
+.env.*
+!.env.example
+
+# Runtime data (uploaded media, jobs, temporary files, logs, smoke profiles)
+data/
+
+# Agent / IDE / tool workspace state
+.workbuddy-ai/
+.perch/
+.freebuff/
+.vscode/
+.idea/
+
+# Raw local prompt notes (kept locally, not part of the published repo)
+/music notation detection*.txt
+
+# Logs & OS metadata
+*.log
+.DS_Store
+Thumbs.db

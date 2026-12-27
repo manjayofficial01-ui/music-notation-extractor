@@ -1,0 +1,483 @@
+{
+  "name": "eval_02_waltz_g",
+  "duration_sec": 15.474,
+  "sample_rate": 44100,
+  "pedal": false,
+  "noise_snr_db": null,
+  "notes": [
+    {
+      "pitch": 43,
+      "onset": 0.3966,
+      "offset": 0.8688,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 71,
+      "onset": 0.4024,
+      "offset": 1.4024,
+      "velocity": 0.574
+    },
+    {
+      "pitch": 59,
+      "onset": 0.9552,
+      "offset": 1.2608,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 55,
+      "onset": 0.9561,
+      "offset": 1.2617,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 62,
+      "onset": 0.9563,
+      "offset": 1.2619,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 1.5111,
+      "offset": 1.8167,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 55,
+      "onset": 1.5125,
+      "offset": 1.8181,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 74,
+      "onset": 1.5127,
+      "offset": 2.0127,
+      "velocity": 0.646
+    },
+    {
+      "pitch": 62,
+      "onset": 1.5152,
+      "offset": 1.8208,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 76,
+      "onset": 2.0634,
+      "offset": 2.5634,
+      "velocity": 0.637
+    },
+    {
+      "pitch": 47,
+      "onset": 2.0691,
+      "offset": 2.5413,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 66,
+      "onset": 2.618,
+      "offset": 2.9236,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 74,
+      "onset": 2.6208,
+      "offset": 3.1208,
+      "velocity": 0.782
+    },
+    {
+      "pitch": 59,
+      "onset": 2.6249,
+      "offset": 2.9305,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 63,
+      "onset": 2.6249,
+      "offset": 2.9305,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 3.1749,
+      "offset": 3.4805,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 71,
+      "onset": 3.1793,
+      "offset": 3.6793,
+      "velocity": 0.612
+    },
+    {
+      "pitch": 66,
+      "onset": 3.1816,
+      "offset": 3.4872,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 63,
+      "onset": 3.1817,
+      "offset": 3.4873,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 48,
+      "onset": 3.7285,
+      "offset": 4.2007,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 69,
+      "onset": 3.7304,
+      "offset": 4.7304,
+      "velocity": 0.715
+    },
+    {
+      "pitch": 64,
+      "onset": 4.2866,
+      "offset": 4.5922,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 60,
+      "onset": 4.2867,
+      "offset": 4.5923,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 4.2931,
+      "offset": 4.5987,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 64,
+      "onset": 4.8412,
+      "offset": 5.1468,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 4.8421,
+      "offset": 5.3421,
+      "velocity": 0.675
+    },
+    {
+      "pitch": 67,
+      "onset": 4.8437,
+      "offset": 5.1493,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 60,
+      "onset": 4.8453,
+      "offset": 5.1509,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 66,
+      "onset": 5.3999,
+      "offset": 5.8999,
+      "velocity": 0.741
+    },
+    {
+      "pitch": 43,
+      "onset": 5.4048,
+      "offset": 5.877,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 5.9507,
+      "offset": 6.2563,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 5.9559,
+      "offset": 6.4559,
+      "velocity": 0.676
+    },
+    {
+      "pitch": 55,
+      "onset": 5.9561,
+      "offset": 6.2617,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 5.9594,
+      "offset": 6.265,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 55,
+      "onset": 6.5081,
+      "offset": 6.8137,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 69,
+      "onset": 6.5092,
+      "offset": 7.0092,
+      "velocity": 0.722
+    },
+    {
+      "pitch": 62,
+      "onset": 6.5118,
+      "offset": 6.8174,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 6.5148,
+      "offset": 6.8204,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 71,
+      "onset": 7.0665,
+      "offset": 7.5665,
+      "velocity": 0.661
+    },
+    {
+      "pitch": 43,
+      "onset": 7.0716,
+      "offset": 7.5438,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 62,
+      "onset": 7.6175,
+      "offset": 7.9231,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 7.6186,
+      "offset": 7.9242,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 71,
+      "onset": 7.6202,
+      "offset": 7.8702,
+      "velocity": 0.754
+    },
+    {
+      "pitch": 55,
+      "onset": 7.6221,
+      "offset": 7.9277,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 74,
+      "onset": 7.8987,
+      "offset": 8.1487,
+      "velocity": 0.681
+    },
+    {
+      "pitch": 59,
+      "onset": 8.1735,
+      "offset": 8.4791,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 62,
+      "onset": 8.174,
+      "offset": 8.4796,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 55,
+      "onset": 8.1777,
+      "offset": 8.4833,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 76,
+      "onset": 8.1805,
+      "offset": 8.6805,
+      "velocity": 0.834
+    },
+    {
+      "pitch": 78,
+      "onset": 8.7307,
+      "offset": 9.2307,
+      "velocity": 0.848
+    },
+    {
+      "pitch": 47,
+      "onset": 8.7357,
+      "offset": 9.2079,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 76,
+      "onset": 9.2855,
+      "offset": 9.7855,
+      "velocity": 0.583
+    },
+    {
+      "pitch": 59,
+      "onset": 9.2874,
+      "offset": 9.593,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 63,
+      "onset": 9.2932,
+      "offset": 9.5988,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 66,
+      "onset": 9.2936,
+      "offset": 9.5992,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 66,
+      "onset": 9.8445,
+      "offset": 10.1501,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 9.845,
+      "offset": 10.1506,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 74,
+      "onset": 9.8486,
+      "offset": 10.3486,
+      "velocity": 0.737
+    },
+    {
+      "pitch": 63,
+      "onset": 9.8493,
+      "offset": 10.1549,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 71,
+      "onset": 10.3994,
+      "offset": 11.3994,
+      "velocity": 0.786
+    },
+    {
+      "pitch": 48,
+      "onset": 10.4001,
+      "offset": 10.8723,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 60,
+      "onset": 10.9507,
+      "offset": 11.2563,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 10.956,
+      "offset": 11.2616,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 64,
+      "onset": 10.9593,
+      "offset": 11.2649,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 60,
+      "onset": 11.5066,
+      "offset": 11.8122,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 11.5126,
+      "offset": 12.0126,
+      "velocity": 0.61
+    },
+    {
+      "pitch": 64,
+      "onset": 11.5155,
+      "offset": 11.8211,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 11.5161,
+      "offset": 11.8217,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 43,
+      "onset": 12.0658,
+      "offset": 12.538,
+      "velocity": 0.72
+    },
+    {
+      "pitch": 66,
+      "onset": 12.069,
+      "offset": 12.569,
+      "velocity": 0.679
+    },
+    {
+      "pitch": 62,
+      "onset": 12.6184,
+      "offset": 12.924,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 12.6189,
+      "offset": 12.9245,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 71,
+      "onset": 12.6231,
+      "offset": 13.1231,
+      "velocity": 0.553
+    },
+    {
+      "pitch": 55,
+      "onset": 12.6248,
+      "offset": 12.9304,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 67,
+      "onset": 13.1739,
+      "offset": 13.6739,
+      "velocity": 0.649
+    },
+    {
+      "pitch": 55,
+      "onset": 13.1798,
+      "offset": 13.4854,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 62,
+      "onset": 13.1816,
+      "offset": 13.4872,
+      "velocity": 0.5
+    },
+    {
+      "pitch": 59,
+      "onset": 13.1817,
+      "offset": 13.4873,
+      "velocity": 0.5
+    }
+  ],
+  "synthesis": "additive piano-like synth (controlled fixture, not a real piano recording)",
+  "bpm": 108,
+  "meter": "3/4",
+  "key": "G major",
+  "category": "waltz",
+  "description": "8-bar G major waltz with bass-chord accompaniment"
+}

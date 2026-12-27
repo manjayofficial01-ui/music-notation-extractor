@@ -1,0 +1,324 @@
+{
+  "backend": "swift_f0",
+  "dataset": "engine\\fixtures\\indian",
+  "config": {
+    "backend": "swift_f0",
+    "mode": "solo_piano",
+    "onset_threshold": 0.6,
+    "frame_threshold": 0.75,
+    "minimum_note_ms": 58.0,
+    "minimum_frequency": null,
+    "maximum_frequency": null,
+    "melodia_trick": true,
+    "device": "cpu",
+    "pitch_hold_ms": 120.0
+  },
+  "post_cleaning_settings": {
+    "time_signature": null,
+    "key": null,
+    "tempo_bpm": null,
+    "grid": 16,
+    "triplets": false,
+    "pickup_beats": null,
+    "min_confidence": 0.35,
+    "reduce_harmonic_bleed": true,
+    "min_note_ms": 50.0,
+    "meter_changes": [],
+    "beat_origin": null,
+    "emit_dynamics": false,
+    "title": null
+  },
+  "tolerances": {
+    "onset_sec": 0.05,
+    "offset_sec": 0.05,
+    "mir_eval_style_offset_ratio": 0.2
+  },
+  "raw_model_output": {
+    "fixtures": 2,
+    "micro": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "pitch_onset_precision": 1.0,
+      "pitch_onset_recall": 1.0,
+      "pitch_onset_f1": 1.0,
+      "onset_offset_offset_accuracy": 0.9333,
+      "onset_offset_recall": 0.9333,
+      "onset_offset_f1": 0.9333
+    },
+    "per_fixture": {
+      "indian_01_sargam_bilawal_c": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "15 matched",
+          "denominator": "15 estimated / 15 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9333,
+          "recall": 0.9333,
+          "f1": 0.9333,
+          "offset_tp": 14,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0059,
+          "max_abs": 0.012,
+          "median_signed": -0.005
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0738,
+          "max_abs": 0.3335
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 8.93,
+              "est_onset": 8.928,
+              "ref_offset": 9.443,
+              "est_offset": 9.776,
+              "offset_error": 0.333
+            }
+          ]
+        }
+      },
+      "indian_02_bhairavi_phrase": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "15 matched",
+          "denominator": "15 estimated / 15 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9333,
+          "recall": 0.9333,
+          "f1": 0.9333,
+          "offset_tp": 14,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0057,
+          "max_abs": 0.015,
+          "median_signed": 0.001
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0728,
+          "max_abs": 0.3335
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 8.93,
+              "est_onset": 8.928,
+              "ref_offset": 9.443,
+              "est_offset": 9.776,
+              "offset_error": 0.333
+            }
+          ]
+        }
+      }
+    }
+  },
+  "after_notation_cleaning": {
+    "fixtures": 2,
+    "micro": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "pitch_onset_precision": 1.0,
+      "pitch_onset_recall": 1.0,
+      "pitch_onset_f1": 1.0,
+      "onset_offset_offset_accuracy": 0.9333,
+      "onset_offset_recall": 0.9333,
+      "onset_offset_f1": 0.9333
+    },
+    "per_fixture": {
+      "indian_01_sargam_bilawal_c": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "15 matched",
+          "denominator": "15 estimated / 15 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9333,
+          "recall": 0.9333,
+          "f1": 0.9333,
+          "offset_tp": 14,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0059,
+          "max_abs": 0.012,
+          "median_signed": -0.005
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0738,
+          "max_abs": 0.3335
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 8.93,
+              "est_onset": 8.928,
+              "ref_offset": 9.443,
+              "est_offset": 9.776,
+              "offset_error": 0.333
+            }
+          ]
+        }
+      },
+      "indian_02_bhairavi_phrase": {
+        "tolerances": {
+          "onset_sec": 0.05,
+          "offset_sec": 0.05,
+          "offset_ratio": 0.2
+        },
+        "counts": {
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "pitch_onset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "numerator": "15 matched",
+          "denominator": "15 estimated / 15 reference"
+        },
+        "onset_offset": {
+          "precision": 0.9333,
+          "recall": 0.9333,
+          "f1": 0.9333,
+          "offset_tp": 14,
+          "offset_mistimed": 1
+        },
+        "onset_error_sec": {
+          "mean_abs": 0.0057,
+          "max_abs": 0.015,
+          "median_signed": 0.001
+        },
+        "offset_error_sec": {
+          "mean_abs": 0.0728,
+          "max_abs": 0.3335
+        },
+        "examples": {
+          "missed": [],
+          "extra": [],
+          "mistimed": [
+            {
+              "pitch": 60,
+              "ref_onset": 8.93,
+              "est_onset": 8.928,
+              "ref_offset": 9.443,
+              "est_offset": 9.776,
+              "offset_error": 0.333
+            }
+          ]
+        }
+      }
+    }
+  },
+  "timing": {
+    "summary": {
+      "fixtures": 2,
+      "bpm_octave_correct": 2,
+      "bpm_evaluated": 2,
+      "meter_correct": 2,
+      "meter_evaluated": 2,
+      "key_correct": 2,
+      "key_evaluated": 2
+    },
+    "per_fixture": {
+      "indian_01_sargam_bilawal_c": {
+        "runtime_sec": 1.502,
+        "duration_sec": 9.905,
+        "notes_est": 15,
+        "bpm_est": 95.7,
+        "bpm_ref": 96.0,
+        "bpm_octave_correct": true,
+        "meter_est": "4/4",
+        "meter_ref": "4/4",
+        "meter_correct": true,
+        "meter_ambiguous": false,
+        "key_est": "C major",
+        "key_ref": "C major",
+        "key_correct": true,
+        "key_ambiguous": false,
+        "tempo_stability": "steady",
+        "tempo_cv": 0.0099
+      },
+      "indian_02_bhairavi_phrase": {
+        "runtime_sec": 0.328,
+        "duration_sec": 9.905,
+        "notes_est": 15,
+        "bpm_est": 95.7,
+        "bpm_ref": 96.0,
+        "bpm_octave_correct": true,
+        "meter_est": "4/4",
+        "meter_ref": "4/4",
+        "meter_correct": true,
+        "meter_ambiguous": false,
+        "key_est": "C minor",
+        "key_ref": "C minor",
+        "key_correct": true,
+        "key_ambiguous": false,
+        "tempo_stability": "steady",
+        "tempo_cv": 0.0099
+      }
+    }
+  },
+  "errors": {},
+  "runtime_sec": 1.83,
+  "scope_note": "Fixtures are synthetic additive piano-like audio with exact ground truth. These numbers do not establish accuracy on real piano recordings."
+}

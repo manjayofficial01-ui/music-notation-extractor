@@ -1,0 +1,73 @@
+{
+  "name": "music-notation-extractor-desktop",
+  "productName": "music-notation-extractor",
+  "version": "0.9.0",
+  "private": true,
+  "description": "music-notation-extractor desktop app: local audio-to-sheet-music transcription, score editing, and export",
+  "main": "main.cjs",
+  "author": "Manjay Dongol (ViboCoder)",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "start:devtools": "electron . --devtools",
+    "smoke": "electron . --smoke-test",
+    "icons": "electron scripts/render-icon.cjs",
+    "build:backend": "node scripts/build-backend.cjs",
+    "build:notices": "node scripts/build-notices.cjs",
+    "pack": "npm run build:backend && electron-builder --win --dir",
+    "dist": "npm run build:backend && electron-builder --win",
+    "smoke:playback": "electron . --playback-smoke"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.musicnotationextractor.desktop",
+    "productName": "music-notation-extractor",
+    "artifactName": "music-notation-extractor-Setup-${version}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "loading.html",
+      "assets/icon.png",
+      "assets/icon.svg",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "frontend/dist"
+      },
+      {
+        "from": "backend-dist/music-notation-extractor-backend",
+        "to": "backend-runtime"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "music-notation-extractor",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    }
+  }
+}

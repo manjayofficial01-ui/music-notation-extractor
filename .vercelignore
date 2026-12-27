@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.venv
+__pycache__
+.pytest_cache
+*.egg-info
+data
+desktop
+docs
+.workbuddy-ai
+.env
+*.log
