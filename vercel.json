@@ -1,6 +1,11 @@
 {
-  "buildCommand": "",
-  "outputDirectory": ".",
-  "cleanUrls": true,
-  "trailingSlash": false
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "python",
+  "buildCommand": "cd frontend && npm ci && npm run build -- --mode web",
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{desktop/**,docs/**,scripts/**,backend/**,frontend/**,engine/tests/**,engine/fixtures/**,.workbuddy-ai/**,gap-analysis-*.md}"
+    }
+  }
 }

@@ -27,6 +27,9 @@ desktop/build/
 # Runtime data (uploaded media, jobs, temporary files, logs, smoke profiles)
 data/
 
+# Vercel CLI project metadata / build cache
+.vercel/
+
 # Agent / IDE / tool workspace state
 .workbuddy-ai/
 .perch/
@@ -41,3 +44,6 @@ data/
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*

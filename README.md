@@ -1,6 +1,7 @@
 # music-notation-extractor
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Web App](https://img.shields.io/badge/web-live-brightgreen.svg)](https://music-notation-extractor.vercel.app)
 [![Release](https://img.shields.io/badge/release-0.9.0-teal.svg)](https://github.com/manjayofficial01-ui/music-notation-extractor/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](#installation)
 
@@ -9,14 +10,14 @@
 - **Author / VibeCoder:** Manjay Dongol
 - **Country:** Nepal 🇳🇵
 - **GitHub Profile:** <https://github.com/manjayofficial01-ui>
-- **Web App:** Local browser interface served by the built-in FastAPI backend (see [Installation → Web (local browser)](#web-local-browser); transcription runs locally on your CPU, so no hosted Vercel web app is claimed)
+- **Web App:** <https://music-notation-extractor.vercel.app> — hosted on Vercel ([Installation → Web (hosted)](#web-hosted))
 - **Repository:** <https://github.com/manjayofficial01-ui/music-notation-extractor>
 
-**music-notation-extractor** (version **0.9.0**) turns solo-piano or monophonic melody recordings, audio/video files, MIDI and MusicXML into sheet music you can inspect, edit, re-check and export — entirely on your own computer. It combines local ONNX transcription (Basic Pitch for piano, SwiftF0 for monophonic melody), timing/meter/key estimation, engraving with Verovio and music21, a full **Score Studio** score editor, **Sa Re Ga Ma (Sargam)** notation for Indian melody, sampled **SoundFont 2** playback with natural WAV rendering, and a **47-rule music-theory checker** with safe, undoable auto-fix. No audio, score or personal data is uploaded to any cloud service.
+**music-notation-extractor** (version **0.9.0**) turns solo-piano or monophonic melody recordings, audio/video files, MIDI and MusicXML into sheet music you can inspect, edit, re-check and export — in the [live hosted web app](https://music-notation-extractor.vercel.app), in a local browser, or offline in the desktop app. It combines ONNX transcription (Basic Pitch for piano, SwiftF0 for monophonic melody), timing/meter/key estimation, engraving with Verovio (and music21 in the desktop/local engine), a full **Score Studio** score editor, **Sa Re Ga Ma (Sargam)** notation for Indian melody, sampled **SoundFont 2** playback with natural WAV rendering, and a **47-rule music-theory checker** with safe, undoable auto-fix. Desktop and local-web runs are 100% offline; the hosted web app sends only short audio clips to serverless functions for transcription and stores your scores in your browser.
 
 ## Features
 
-- **Audio & video → sheet music (100% local):** transcribe WAV, MP3, FLAC, M4A, OGG and audio extracted from MP4, MOV, MKV, WEBM (up to 500 MB) using Basic Pitch (`basic_pitch`, Apache-2.0) for polyphonic solo piano or SwiftF0 (`swift_f0`, MIT) for monophonic melody. Optional key and meter hints are applied *before* analysis, and experimental piano **Refine note endings** adjusts uncertain release times from audio decay (preserving original seconds in `note_events.json`).
+- **Audio & video → sheet music (100% local in desktop/local web):** transcribe WAV, MP3, FLAC, M4A, OGG and audio extracted from MP4, MOV, MKV, WEBM (up to 500 MB) using Basic Pitch (`basic_pitch`, Apache-2.0) for polyphonic solo piano or SwiftF0 (`swift_f0`, MIT) for monophonic melody. The hosted web app accepts WAV/MP3/FLAC/OGG clips up to 4 MB / 3 minutes using the same ONNX models on Vercel serverless CPU. Optional key and meter hints are applied *before* analysis, and experimental piano **Refine note endings** adjusts uncertain release times from audio decay (preserving original seconds in `note_events.json`).
 - **Engraving & exports:** MusicXML 4.0 (`.musicxml`), PDF, quantized score MIDI (`.mid`), unquantized performance MIDI, beat-grid `timing.csv`, `score_map.json`, `score_doc.json`, and offline **Natural audio (WAV)** rendering. Engraving templates support A4/Letter page size, orientation, margins, staff/system spacing, bars per system, four presets, system breaks, and an **Engraved** page-proof view with publication preflight.
 - **Score Studio (full score editing):** editable `score_doc` for detected, imported and template scores with 10 built-in templates (Blank piano, Solo melody, Piano sketch, SATB choir, String quartet, Rock band, Indian melody, Scale practice, Meter study, Lead sheet). Edit notes, chords, rests, ties, slurs, articulations, lyrics, dynamics, hairpins, text directions, chord symbols, tempo changes, keys, meters, repeats, measures, parts, instrument transposition and stereo pan — with keyboard note input, whole-score transpose, and **undo/redo**.
 - **High-fidelity MusicXML/MXL/MIDI import:** native MusicXML/MXL parsing preserves multiple parts (no flattening to one piano part), staves/clefs, `<transpose>` (including explicit `0`), written enharmonic spelling, unmerged ties, slurs, `<wedge>` hairpins, dynamics, text/tempo directions, repeats, articulations, lyrics and `<harmony>` chords (falls back cleanly to the legacy event rebuild when manual meter/key/tempo overrides are requested).
@@ -55,9 +56,18 @@ Verified build details for `music-notation-extractor-Setup-0.9.0.exe`:
 - The installer is **unsigned**: Windows SmartScreen will show a warning ("More info → Run anyway").
 - `THIRD_PARTY_NOTICES.txt` is bundled in `resources/` and opens from **Help → Third-Party Notices & Licenses**.
 
+### Web (hosted)
+
+Open **[music-notation-extractor.vercel.app](https://music-notation-extractor.vercel.app)** in any modern browser — no install or account required. It is a real functional build of the same React UI and core notation engine, backed by stateless Vercel Python serverless functions (`app.py`, `web_backend/`):
+
+- **Supported uploads:** WAV, MP3, FLAC, OGG audio up to **4 MB** per clip and **3 minutes** duration (hosted request/response limits), plus MIDI (`.mid`, `.midi`) and MusicXML (`.musicxml`, `.xml`, `.mxl`) score imports.
+- **Everything else works:** Basic Pitch transcription, SwiftF0 Indian melody mode, Score Studio editing with undo/redo, Sargam sheet + TXT export, Engraved page proof, 47-rule theory re-check & auto-fix, SoundFont playback, MusicXML/PDF/MIDI downloads and Natural audio (WAV) rendering.
+- **Privacy on hosted web:** your uploaded audio clip is sent to the serverless backend only for transcription; generated scores, note events and your original audio stay in **this browser's IndexedDB** until you delete them. No accounts, no server-side job history.
+- **Need more?** For video files, 500 MB uploads, stem separation, ByteDance piano candidate, or 100% offline processing, use the [Desktop](#desktop) or [Web (local browser)](#web-local-browser) version.
+
 ### Web (local browser)
 
-The web interface is served by the local **FastAPI** backend and runs in any modern browser on the same machine. It is **not** statically hosted on Vercel: transcription, engraving, PDF rendering and audio analysis all run in the local Python engine (CPU ONNX inference, Verovio, music21, FFmpeg), not in static serverless hosting.
+The web interface is served by the local **FastAPI** backend and runs in any modern browser on the same machine. This is the **100% offline** browser option: transcription, engraving, PDF rendering and audio analysis all run in the local Python engine (CPU ONNX inference, Verovio, music21, FFmpeg).
 
 Prerequisites:
 - **Python 3.11 or 3.12** (tested on Python 3.12.14)
@@ -212,8 +222,16 @@ music-notation-extractor/
 │   ├── serve.py                 # standalone uvicorn launcher (also PyInstaller entry)
 │   ├── requirements.txt
 │   └── tests/                   # backend pytest suite (38 tests — run separately from engine)
+├── app.py                       # Vercel serverless entrypoint (stateless FastAPI /api/compute/* + static SPA)
+├── requirements.txt             # minimal Vercel Python runtime dependencies (root only)
+├── .python-version              # Python 3.12 for Vercel
+├── web_backend/                 # stateless serverless compute adapters (ONNX Basic Pitch, SwiftF0, MIDI import, bundles)
+│   └── models/                  # vendored Basic Pitch nmp.onnx + Apache-2.0 license & NOTICE
 ├── frontend/
 │   ├── src/                     # React 19 + TypeScript UI (Workspace, StudioPanel, TheoryTab, SargamView…)
+│   │   ├── api.ts               # runtime switch: local HTTP vs browser-persisted serverless webApi
+│   │   ├── webApi.ts            # IndexedDB job store + stateless /api/compute/* client
+│   │   └── lib/runtime.ts       # IS_WEB_SERVERLESS flag (vite build --mode web)
 │   ├── worklet/                 # SoundFont AudioWorklet TypeScript source
 │   ├── public/soundfonts/       # bundled GeneralUser-GS.sf2 (GeneralUser GS license)
 │   └── scripts/                 # worklet bundler & evaluation helpers
@@ -230,7 +248,7 @@ music-notation-extractor/
 │   └── research/                # music theory, notation, engraving, Sargam and audio research
 ├── THIRD_PARTY_NOTICES.txt      # bundled third-party & model/SoundFont license notices
 ├── LICENSE                      # MIT License (Manjay Dongol / ViboCoder, Nepal 🇳🇵)
-├── vercel.json                  # static-root config (Vercel not used for the Python engine app)
+├── vercel.json                  # Python framework preset + Vite --mode web build into root dist/
 └── README.md
 ```
 
@@ -252,22 +270,27 @@ Browser end-to-end tests (Playwright):
 - `scripts/test_theory_tab_browser.py` exercises Studio **Theory** in real Chromium: Re-check now, severity summary cards, category dropdown, Go to m.N navigation + note selection, Auto-fix persistence and Studio **Undo** — with an isolated temporary `SC_DATA_DIR` and zero page/console errors allowed.
 - `scripts/test_music_workflow_browser.py` verifies template creation (Meter study 7/8, Lead sheet) and audio upload with Refine note endings opt-out (expects a running server base URL argument).
 - `scripts/capture_readme_screenshots.py` regenerates the five `docs/screenshots/01-*.png`–`05-*.png` images from an isolated demo server.
+- `scripts/test_web_mode_browser.py` verifies the hosted web build end to end (`python scripts/test_web_mode_browser.py --base-url https://music-notation-extractor.vercel.app`): web-mode home, template creation, Sargam, Engraved proof, Theory re-check/auto-fix, MusicXML/PDF/MIDI/Sargam TXT downloads, real Basic Pitch transcription with original-recording playback, MIDI import, and IndexedDB persistence across reload.
 
 Run them with a Python interpreter that has `playwright` installed (the project `.venv` only needs to exist for the backend subprocess — pass `--venv-python` to override):
 
 ```bash
 cd frontend && npm run build && cd ..
 python scripts/test_theory_tab_browser.py
+# Hosted web build: cd frontend && npm run build -- --mode web && cd ..
+# python scripts/test_web_mode_browser.py --base-url http://127.0.0.1:8000
 ```
 
 **Latest verified results on the renamed 0.9.0 build:**
 - Engine: **227 passed**; backend: **38 passed**; frontend: **13 passed**; production build clean; `THIRD_PARTY_NOTICES.txt` regenerated.
 - Playwright Theory tab E2E: **all checks passed, 0 page errors, 0 console errors**.
+- Live hosted web app ([music-notation-extractor.vercel.app](https://music-notation-extractor.vercel.app)): **9/9 browser E2E steps passed** (0 page/console errors) and all serverless `/api/compute/*` endpoints verified on production.
 - Packaged Windows build (from the renamed build tree): both `--playback-smoke` and `--smoke-test` returned **`SMOKE_OK`** with document title `music-notation-extractor — hear it, see the score`, `health.engine` `0.9.0`, `basic_pitch` and `swift_f0` available, 287 SoundFont presets (`ghostPeak: 0`, live signal peak ≈ 0.095), CSP / Host-header `400` / path-traversal guards passing, and synthetic piano transcription finishing cleanly (3 measures, exported and deleted). Not yet verified: NSIS wizard on a clean VM, code signing, and human audio listening sign-off.
 
 ## Privacy
 
-- **Everything runs on your device.** Audio/video decoding, ONNX note/pitch inference (Basic Pitch and SwiftF0 model weights ship inside their Python wheels and inside the desktop installer — no model download is needed at runtime), tempo/meter/key estimation, engraving, PDF export and SoundFont synthesis all execute locally in the Electron process tree or the local Python server.
+- **Desktop and local-web: everything runs on your device.** Audio/video decoding, ONNX note/pitch inference (Basic Pitch and SwiftF0 model weights ship inside their Python wheels and inside the desktop installer — no model download is needed at runtime), tempo/meter/key estimation, engraving, PDF export and SoundFont synthesis all execute locally in the Electron process tree or the local Python server.
+- **Hosted web ([Vercel](https://music-notation-extractor.vercel.app)): audio clips leave your browser only for transcription.** Uploaded clips (≤4 MB / 3 min) are processed by stateless Vercel Python functions and are not retained on the server; scores, note events and the original audio remain in your browser's IndexedDB until you delete them. No accounts, no analytics, no server-side job history.
 - **No uploads, no accounts, no telemetry.** The app never sends recordings, scores, filenames or analytics to a cloud API, and it has no accounts or cloud sync. Network access is only needed during initial dependency installation (`pip`/`npm`) or if you explicitly fetch optional external model checkpoints yourself.
 - **Loopback-only and hardened (single-user):** the backend binds to `127.0.0.1`, enforces a loopback/`Host` allowlist (DNS-rebinding protection), strict Content-Security-Policy (no inline scripts), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, path-traversal containment on static routes, and sanitizes parsed SVG before rendering. It is a **single-user local service without login authentication** — do not expose port `8000` to a LAN or the public internet without an authenticated reverse proxy.
 - **Local storage under your control:** uploaded files and generated artifacts stay in `data/jobs/<id>/` (source/web runs) or your per-user application data folder (`%APPDATA%\music-notation-extractor\data` by default in the Windows desktop build, overridable with `SC_DATA_DIR`) **until you delete them** via Recent sheets → Delete or by removing the files yourself. There is no automatic expiry. Logs stay in the corresponding `logs` subfolder. One background job runs at a time (later jobs queue; Stop/Delete is cooperative at stage boundaries).

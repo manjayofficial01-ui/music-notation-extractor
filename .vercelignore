@@ -1,13 +1,39 @@
+# Dependencies and virtual environments (rebuilt on Vercel)
 node_modules
-dist
-.git
+**/node_modules
 .venv
-__pycache__
+venv
+**/__pycache__
 .pytest_cache
 *.egg-info
-data
-desktop
-docs
+.uv_cache
+
+# Git and local tool state
+.git
+.vercel
 .workbuddy-ai
+.perch
+.freebuff
+.vscode
+.idea
 .env
+.env.*
 *.log
+*.pyc
+
+# Heavy local-only build outputs and desktop packaging
+# Root-anchored: frontend/public/ MUST be uploaded so Vite copies SoundFont/icons/worklets into dist/.
+desktop
+data
+/dist
+/public
+frontend/dist
+engine/tests
+engine/fixtures
+backend/tests
+docs/screenshots
+
+# Repository metadata and local notes not needed at build or runtime
+music notation detection*.txt
+gap-analysis-*.md
+THIRD_PARTY_NOTICES.txt

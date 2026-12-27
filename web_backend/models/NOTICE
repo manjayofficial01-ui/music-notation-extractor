@@ -1,0 +1,18 @@
+Basic Pitch ONNX model weights (`nmp.onnx`)
+===========================================
+
+Source: Spotify AB Basic Pitch (`basic-pitch==0.4.0`), saved_models/icassp_2022/nmp.onnx
+Upstream project: https://github.com/spotify/basic-pitch
+Copyright 2022 Spotify AB
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License in `LICENSE-BasicPitch.txt` or at
+http://www.apache.org/licenses/LICENSE-2.0
+
+`web_backend/basic_pitch_web.py` adapts Basic Pitch's windowing, overlap unwrapping
+and polyphonic note decoding to run directly on ONNX Runtime with NumPy and SciPy
+(no TensorFlow, librosa or resampy dependency on Vercel serverless functions).
+
+SwiftF0 model weights are NOT vendored here: they ship inside the `swift-f0` wheel
+installed from PyPI (`swift-f0==0.3.0`).

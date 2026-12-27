@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { artifactUrl, sargamTextUrl } from '../api'
+import { downloadWebArtifact } from '../webApi'
+import { IS_WEB_SERVERLESS } from '../lib/runtime'
 import { getCurrentSynthSettings, timelineToSynthNotes } from '../lib/synth'
 import type { Job, Timeline } from '../types'
 import Icon from './Icon'
@@ -36,7 +38,24 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
   const [wavProgress, setWavProgress] = useState(0)
   const [wavStatus, setWavStatus] = useState<string | null>(null)
   const [wavError, setWavError] = useState<string | null>(null)
+  const [downloadBusy, setDownloadBusy] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
   const cancelRef = useRef<{ cancelled: boolean } | null>(null)
+
+  const handleFileClick = async (kind: string, e: MouseEvent<HTMLAnchorElement>) => {
+    if (!IS_WEB_SERVERLESS) return
+    e.preventDefault()
+    if (downloadBusy) return
+    setDownloadBusy(kind)
+    setDownloadError(null)
+    try {
+      await downloadWebArtifact(job.id, kind, { sa, thaat })
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setDownloadBusy(null)
+    }
+  }
 
   useEffect(() => {
     return () => {
@@ -119,9 +138,15 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
             )
           }
           return (
-            <a key={kind} className="export-row" href={artifactUrl(job.id, kind)} download>
+            <a
+              key={kind}
+              className="export-row"
+              href={artifactUrl(job.id, kind)}
+              download
+              onClick={(e) => void handleFileClick(kind, e)}
+            >
               <span className="export-row-main">
-                <strong>{label}</strong>
+                <strong>{downloadBusy === kind ? `${label} — preparing…` : label}</strong>
                 <small>{note}</small>
               </span>
               <Icon name="download" size={20} />
@@ -169,10 +194,23 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
         </div>
       </div>
 
+      {downloadError && (
+        <p className="export-wav-status is-error" role="alert">
+          {downloadError}
+        </p>
+      )}
+
       <div className="export-group">
-        <a className="export-row" href={sargamTextUrl(job.id, { sa, thaat })} download>
+        <a
+          className="export-row"
+          href={sargamTextUrl(job.id, { sa, thaat })}
+          download
+          onClick={(e) => void handleFileClick('sargam_txt', e)}
+        >
           <span className="export-row-main">
-            <strong>Sargam notes (TXT)</strong>
+            <strong>
+              {downloadBusy === 'sargam_txt' ? 'Sargam notes (TXT) — preparing…' : 'Sargam notes (TXT)'}
+            </strong>
             <small>Sa Re Ga Ma sheet using the current Sa and scale choices</small>
           </span>
           <Icon name="download" size={20} />
@@ -183,7 +221,13 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
         <summary>Diagnostics</summary>
         <div className="export-links">
           {DIAGNOSTICS.map(({ kind, label }) => (
-            <a key={kind} className="link-btn" href={artifactUrl(job.id, kind)} download>
+            <a
+              key={kind}
+              className="link-btn"
+              href={artifactUrl(job.id, kind)}
+              download
+              onClick={(e) => void handleFileClick(kind, e)}
+            >
               {label}
             </a>
           ))}

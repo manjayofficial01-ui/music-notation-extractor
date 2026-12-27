@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { formatBytes } from '../lib/pitch'
+import { IS_WEB_SERVERLESS } from '../lib/runtime'
 import type { Health } from '../types'
 import Icon from './Icon'
 
@@ -95,7 +96,7 @@ export default function UploadPanel(props: Props) {
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        aria-label="Choose an audio or video file"
+        aria-label={IS_WEB_SERVERLESS ? 'Choose an audio file' : 'Choose an audio or video file'}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
@@ -124,7 +125,11 @@ export default function UploadPanel(props: Props) {
               <Icon name="upload" size={24} />
             </span>
             <strong>Drop a piano or melody recording here</strong>
-            <span className="dropzone-sub">or click to choose an audio or video file</span>
+            <span className="dropzone-sub">
+              {IS_WEB_SERVERLESS
+                ? 'or click to choose a WAV, MP3, FLAC or OGG audio file'
+                : 'or click to choose an audio or video file'}
+            </span>
           </>
         )}
       </div>
@@ -219,9 +224,30 @@ export default function UploadPanel(props: Props) {
           {error}
         </p>
       )}
-      <p className="upload-hint">
-        {hintExtensions.map((e) => e.toUpperCase()).join(', ')} or video · up to {maxMb} MB. Nothing leaves this computer.
-      </p>
+      {IS_WEB_SERVERLESS ? (
+        <>
+          <p className="upload-hint">
+            {hintExtensions.map((e) => e.toUpperCase()).join(', ')} · up to {maxMb} MB per clip (hosted upload limit) · clips up to
+            3 minutes. Recordings are sent to the serverless backend only to transcribe them; your scores and recordings stay in
+            this browser.
+          </p>
+          <p className="upload-hint">
+            Need video input, 500 MB files, stem separation, or 100% offline analysis?{' '}
+            <a
+              href="https://github.com/manjayofficial01-ui/music-notation-extractor/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download the desktop app
+            </a>
+            .
+          </p>
+        </>
+      ) : (
+        <p className="upload-hint">
+          {hintExtensions.map((e) => e.toUpperCase()).join(', ')} or video · up to {maxMb} MB. Nothing leaves this computer.
+        </p>
+      )}
     </section>
   )
 }

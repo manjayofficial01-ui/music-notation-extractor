@@ -16,6 +16,7 @@ import {
   retryJob,
 } from './api'
 import Icon from './components/Icon'
+import { IS_WEB_SERVERLESS } from './lib/runtime'
 import JobProgress from './components/JobProgress'
 import JobsList from './components/JobsList'
 import TemplateGallery from './components/TemplateGallery'
@@ -307,17 +308,33 @@ export default function App() {
             />
 
             <footer className="home-footer">
-              <span>Runs on this computer. Files stay until you delete them.</span>
+              <span>
+                {IS_WEB_SERVERLESS
+                  ? 'Hosted on Vercel. Scores and recordings are stored in this browser until you delete them.'
+                  : 'Runs on this computer. Files stay until you delete them.'}
+              </span>
               <details className="fine-print">
                 <summary>Limits &amp; licenses</summary>
-                <p>
-                  Validated on clean synthetic solo-piano inputs only; not on real recordings or full mixes. Indian melody
-                  mode (SwiftF0, MIT) is monophonic and experimental; Sargam uses estimated Sa and a thaat scale template,
-                  not raga identification. Note lengths and key or meter estimates are not yet reliable, so check them
-                  before export. Detection: Basic Pitch (Apache-2.0) and SwiftF0 (MIT) on CPU. Notation: music21
-                  (BSD-3-Clause) and Verovio (LGPL-3.0). Sheet drawing: OpenSheetMusicDisplay (BSD-3-Clause). Audio: FFmpeg
-                  via imageio-ffmpeg (LGPL/GPL build).
-                </p>
+                {IS_WEB_SERVERLESS ? (
+                  <p>
+                    Validated on clean synthetic solo-piano inputs only; not on real recordings or full mixes. Indian melody
+                    mode (SwiftF0, MIT) is monophonic and experimental; Sargam uses estimated Sa and a thaat scale template,
+                    not raga identification. Note lengths and key or meter estimates are not yet reliable, so check them
+                    before export. Hosted limits: audio uploads up to 4 MB (WAV, MP3, FLAC, OGG) and up to 3 minutes per clip.
+                    Detection: Basic Pitch (Apache-2.0, ONNX Runtime) and SwiftF0 (MIT) on serverless CPU. Notation and theory
+                    engine: music-notation-extractor core (score document model) with Verovio (LGPL-3.0) engraving and
+                    ReportLab PDF. Sheet drawing: OpenSheetMusicDisplay (BSD-3-Clause).
+                  </p>
+                ) : (
+                  <p>
+                    Validated on clean synthetic solo-piano inputs only; not on real recordings or full mixes. Indian melody
+                    mode (SwiftF0, MIT) is monophonic and experimental; Sargam uses estimated Sa and a thaat scale template,
+                    not raga identification. Note lengths and key or meter estimates are not yet reliable, so check them
+                    before export. Detection: Basic Pitch (Apache-2.0) and SwiftF0 (MIT) on CPU. Notation: music21
+                    (BSD-3-Clause) and Verovio (LGPL-3.0). Sheet drawing: OpenSheetMusicDisplay (BSD-3-Clause). Audio: FFmpeg
+                    via imageio-ffmpeg (LGPL/GPL build).
+                  </p>
+                )}
               </details>
             </footer>
           </main>
