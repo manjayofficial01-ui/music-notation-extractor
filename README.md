@@ -1,6 +1,6 @@
 # music-notation-extractor
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MITNC-1.0 License](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
 [![Web App](https://img.shields.io/badge/web-live-brightgreen.svg)](https://music-notation-extractor.vercel.app)
 [![Release](https://img.shields.io/badge/release-0.9.0-teal.svg)](https://github.com/manjayofficial01-ui/music-notation-extractor/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](#installation)
@@ -247,7 +247,7 @@ music-notation-extractor/
 │   ├── product/                 # SPEC, PROGRESS, VALIDATION and plan notes
 │   └── research/                # music theory, notation, engraving, Sargam and audio research
 ├── THIRD_PARTY_NOTICES.txt      # bundled third-party & model/SoundFont license notices
-├── LICENSE                      # MIT License (Manjay Dongol / ViboCoder, Nepal 🇳🇵)
+├── LICENSE                      # MITNC-1.0 License (Manjay Dongol / ViboCoder, Nepal 🇳🇵)
 ├── vercel.json                  # Python framework preset + Vite --mode web build into root dist/
 └── README.md
 ```
@@ -297,6 +297,6 @@ python scripts/test_theory_tab_browser.py
 
 ## License
 
-[MIT](LICENSE) © 2026 Manjay Dongol (ViboCoder), Nepal 🇳🇵
+[MITNC-1.0](LICENSE) © 2026 Manjay Dongol (ViboCoder), Nepal 🇳🇵
 
 Third-party components, models and sound libraries retain their own licenses, listed in full in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt) (including Basic Pitch — Apache-2.0, SwiftF0 — MIT, `spessasynth_core` — Apache-2.0, music21 — BSD-3-Clause, OpenSheetMusicDisplay — BSD-3-Clause, Verovio — LGPL-3.0-only, GeneralUser GS SoundFont — GeneralUser GS License v2.0, and the bundled `imageio-ffmpeg` binary — FFmpeg **GPLv3** build with `--enable-gpl`). If you redistribute installers containing that GPLv3 FFmpeg binary, comply with GPLv3 source-offer obligations or replace it with an LGPL-only FFmpeg build.
