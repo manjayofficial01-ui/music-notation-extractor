@@ -418,7 +418,16 @@ def cmd_batch(args) -> int:
     return 0 if done == len(files) and not missing else 2
 
 
-def cmd_backends(_args) -> int:
+def cmd_backends(args) -> int:
+    if getattr(args, "download_piano", False):
+        from .transcribe import ByteDancePianoBackend
+
+        try:
+            path = ByteDancePianoBackend().download()
+        except Exception as exc:  # network, disk or digest mismatch
+            print(f"Could not download the high-resolution piano checkpoint: {exc}", file=sys.stderr)
+            return 2
+        print(f"High-resolution piano checkpoint ready: {path}", file=sys.stderr)
     print(json.dumps(backend_status(), indent=2))
     return 0
 
@@ -646,6 +655,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_evaluate)
 
     sp = sub.add_parser("backends", help="Show transcription backend availability")
+    sp.add_argument(
+        "--download-piano",
+        action="store_true",
+        help="Download the high-resolution piano checkpoint (~172 MB) from its public mirror",
+    )
     sp.set_defaults(func=cmd_backends)
 
     sp = sub.add_parser(

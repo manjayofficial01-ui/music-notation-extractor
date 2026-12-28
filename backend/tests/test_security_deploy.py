@@ -8,7 +8,7 @@ from app.config import FRONTEND_DIST
 
 def test_app_version_and_security_headers():
     with TestClient(app) as client:
-        assert app.version == "0.9.0"
+        assert app.version == "0.10.0"
         resp = client.get("/api/health")
         assert resp.status_code == 200
         assert resp.json()["engine_version"] == app.version

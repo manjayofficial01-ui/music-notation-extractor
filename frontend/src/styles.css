@@ -304,6 +304,21 @@ svg {
   white-space: nowrap;
 }
 
+.brand-version {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--teal-200);
+  background: rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+
 .brand-mark {
   display: block;
   flex: none;
@@ -2685,6 +2700,7 @@ svg {
   }
 
   .brand-word,
+  .brand-version,
   .tool-label {
     display: none;
   }

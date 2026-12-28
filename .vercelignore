@@ -14,6 +14,7 @@ venv
 .workbuddy-ai
 .perch
 .freebuff
+.zwork
 .vscode
 .idea
 .env
@@ -25,6 +26,8 @@ venv
 # Root-anchored: frontend/public/ MUST be uploaded so Vite copies SoundFont/icons/worklets into dist/.
 desktop
 data
+anna-dist
+.zwork
 /dist
 /public
 frontend/dist

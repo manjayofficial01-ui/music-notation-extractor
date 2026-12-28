@@ -180,6 +180,10 @@ async function startBackend() {
     SC_LOG_LEVEL: process.env.SC_LOG_LEVEL || 'warning',
   }
   if (!process.env.SC_FFMPEG) delete env.SC_FFMPEG
+  if (!process.env.SC_PIANO_CHECKPOINT && app.isPackaged) {
+    const bundledCkpt = path.join(process.resourcesPath, 'models', 'note_F1=0.9677_pedal_F1=0.9186.pth')
+    if (fs.existsSync(bundledCkpt)) env.SC_PIANO_CHECKPOINT = bundledCkpt
+  }
 
   const state = { exited: false, code: null, signal: null, error: null }
   backendState = state
@@ -279,7 +283,7 @@ function createWindow() {
     minHeight: 700,
     show: false,
     backgroundColor: '#f4f0e7',
-    title: APP_NAME,
+    title: `${APP_NAME} v${app.getVersion()}`,
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: false,
     webPreferences: {

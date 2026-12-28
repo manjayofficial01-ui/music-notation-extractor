@@ -23,7 +23,7 @@ from .media import browser_playable, extract_audio, probe_media
 from .notation import ScoreBuildResult, build_score
 from .schema import BeatGrid, NoteEvent, ScoreSettings, TranscriptionConfig, event_document, utc_now
 from .timing import analyze_timing
-from .transcribe import BackendUnavailable, transcribe_audio
+from .transcribe import BackendUnavailable, TranscriptionCancelled, transcribe_audio
 
 ProgressCallback = Callable[[str, float, str], None]
 
@@ -107,10 +107,10 @@ def run_pipeline(
         "errors": [],
     }
 
-    def stage(name: str, fn):
+    def stage(name: str, fn, initial_message: str | None = None):
         _check_cancel(cancel_event)
         t0 = time.perf_counter()
-        _emit(progress_cb, name, 0.0, f"Stage: {name}")
+        _emit(progress_cb, name, 0.0, initial_message or f"Stage: {name}")
         result = fn()
         stage_times[name] = round(time.perf_counter() - t0, 3)
         return result
@@ -138,7 +138,24 @@ def run_pipeline(
             report["acoustic"] = acoustic_profile
             report["warnings"].extend(acoustic_profile.get("warnings") or [])
 
-        transcription = stage("transcribing", lambda: transcribe(analysis_wav, config))
+        if transcribe_fn is None:
+            def _on_transcribe_progress(frac: float, msg: str) -> None:
+                _emit(progress_cb, "transcribing", max(0.03, min(0.99, float(frac))), msg)
+
+            def _run_transcribe():
+                try:
+                    return transcribe_audio(
+                        analysis_wav,
+                        config,
+                        progress_cb=_on_transcribe_progress,
+                        cancel_event=cancel_event,
+                    )
+                except TranscriptionCancelled as exc:
+                    raise PipelineCancelled(str(exc)) from exc
+
+            transcription = stage("transcribing", _run_transcribe, initial_message="Loading note detection model…")
+        else:
+            transcription = stage("transcribing", lambda: transcribe(analysis_wav, config), initial_message="Running note detection…")
         events = transcription.events
         doc = event_document(events, duration_sec=media_info.duration_sec, config=config, source_file=input_path.name)
         doc["transcription"] = {

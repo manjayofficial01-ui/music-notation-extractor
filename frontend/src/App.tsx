@@ -16,7 +16,7 @@ import {
   retryJob,
 } from './api'
 import Icon from './components/Icon'
-import { APP_ICON_SRC, IS_ANNA, IS_WEB_SERVERLESS } from './lib/runtime'
+import { APP_ICON_SRC, APP_VERSION, IS_ANNA, IS_WEB_SERVERLESS } from './lib/runtime'
 import { STORAGE_STATUS_EN, type AnnaStorageStatus } from './lib/annaHost'
 import JobProgress from './components/JobProgress'
 import JobsList from './components/JobsList'
@@ -165,7 +165,7 @@ export default function App() {
         file,
         {
           mode,
-          backend: mode === 'indian_melody' ? 'swift_f0' : 'basic_pitch',
+          backend: mode === 'indian_melody' ? 'swift_f0' : (hints.backend ?? 'basic_pitch'),
           key: hints.key,
           timeSignature: hints.timeSignature,
           refineOffsets: hints.refineOffsets,
@@ -306,6 +306,9 @@ export default function App() {
             <button type="button" className="brand brand-on-dark" onClick={() => void refreshJobs()} aria-label="music-notation-extractor home">
               <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
               <span className="brand-word">music-notation-extractor</span>
+              <span className="brand-version" aria-label={`Version ${health?.engine_version ?? APP_VERSION}`}>
+                v{health?.engine_version ?? APP_VERSION}
+              </span>
             </button>
             <span className="scope-tag">Piano · Sargam · Studio</span>
           </header>
@@ -330,6 +333,7 @@ export default function App() {
                 busyLabel={uploadStatus ?? undefined}
                 onUpload={handleUpload}
                 onImport={handleImport}
+                onHealthRefresh={() => getHealth().then(setHealth).catch(() => undefined)}
               />
               <JobsList jobs={jobs} currentId={selectedId} onOpen={(id) => void selectJob(id)} onDelete={(id) => void handleDelete(id)} />
             </div>

@@ -12,12 +12,68 @@ import tempfile
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Callable
 
 from .schema import CONFIDENCE_KIND, NoteEvent, TranscriptionConfig, validate_events
+
+TranscribeProgressCallback = Callable[[float, str], None]
 
 
 class BackendUnavailable(RuntimeError):
     """The selected transcription backend cannot run in this environment."""
+
+
+class TranscriptionCancelled(Exception):
+    """Raised when cancellation is requested between inference segments."""
+
+
+def _format_eta(seconds: float) -> str:
+    secs = max(0, int(round(seconds)))
+    if secs < 60:
+        return f"{secs}s"
+    mins, rem = divmod(secs, 60)
+    if rem == 0:
+        return f"{mins}m"
+    return f"{mins}m {rem}s"
+
+
+def _forward_with_progress(
+    model,
+    segments,
+    device,
+    *,
+    progress_cb: TranscribeProgressCallback | None = None,
+    cancel_event=None,
+) -> dict:
+    """Run ``model`` segment-by-segment with inference_mode, progress and cancellation."""
+    import numpy as np
+    import torch
+
+    total = int(len(segments))
+    output_dict: dict[str, list] = {}
+    if total == 0:
+        return {}
+    started = time.perf_counter()
+    with torch.inference_mode():
+        for idx in range(total):
+            if cancel_event is not None and cancel_event.is_set():
+                raise TranscriptionCancelled("Job cancelled by user")
+            batch = torch.from_numpy(np.asarray(segments[idx : idx + 1], dtype=np.float32)).to(device)
+            batch_out = model(batch)
+            for key, value in batch_out.items():
+                output_dict.setdefault(key, []).append(value.detach().cpu().numpy())
+            done = idx + 1
+            if progress_cb is not None:
+                elapsed = time.perf_counter() - started
+                per_seg = elapsed / done
+                eta = per_seg * (total - done)
+                frac = 0.08 + 0.86 * (done / total)
+                if done < total:
+                    msg = f"Detecting notes ({done}/{total} segments · ~{_format_eta(eta)} left)"
+                else:
+                    msg = f"Finishing note detection ({total}/{total} segments)"
+                progress_cb(frac, msg)
+    return {key: np.concatenate(vals, axis=0) for key, vals in output_dict.items()}
 
 
 @dataclass
@@ -160,6 +216,37 @@ def refine_piano_offsets(
                     continue
                 result[i] = replace(ev, offset=release)
     return result
+
+
+def suppress_release_echoes(events: list[NoteEvent], *, max_gap_sec: float = 0.05, max_duration_sec: float = 0.2) -> tuple[list[NoteEvent], int]:
+    """Drop brief same-pitch fragments that start as the previous note of that pitch is released.
+
+    On short, detached playing the high-resolution piano model reports a second,
+    much softer attack a few milliseconds after the key-up. A repeated key strike
+    is separated from the previous release by a longer pause or is not much
+    softer, so it survives: a fragment is removed only when it starts within
+    ``max_gap_sec`` of the release, lasts at most ``max_duration_sec`` and is
+    clearly softer than the note it follows.
+    """
+    kept: list[NoteEvent] = []
+    removed = 0
+    for ev in events:
+        drop = False
+        for prev in reversed(kept):
+            if prev.pitch != ev.pitch:
+                continue
+            gap = ev.onset - prev.offset
+            softer = ev.velocity is None or prev.velocity is None or ev.velocity <= 0.8 * prev.velocity
+            if -0.02 <= gap <= max_gap_sec and ev.duration <= max_duration_sec and softer:
+                drop = True
+            break
+        if drop:
+            removed += 1
+        else:
+            kept.append(ev)
+    if removed:
+        validate_events(kept)
+    return kept, removed
 
 
 def recover_octave_doublings_from_model_output(
@@ -323,8 +410,19 @@ class BasicPitchBackend:
             cls._model = Model(ICASSP_2022_MODEL_PATH)
         return cls._model
 
-    def transcribe(self, wav_path: str | Path, cfg: TranscriptionConfig) -> TranscriptionResult:
+    def transcribe(
+        self,
+        wav_path: str | Path,
+        cfg: TranscriptionConfig,
+        *,
+        progress_cb: TranscribeProgressCallback | None = None,
+        cancel_event=None,
+    ) -> TranscriptionResult:
         t0 = time.perf_counter()
+        if cancel_event is not None and cancel_event.is_set():
+            raise TranscriptionCancelled("Job cancelled by user")
+        if progress_cb is not None:
+            progress_cb(0.1, "Running Basic Pitch note detection…")
         try:
             from basic_pitch.inference import predict
         except Exception as exc:  # pragma: no cover - environment-specific
@@ -408,13 +506,45 @@ class ByteDancePianoBackend:
     """
 
     name = "bytedance_piano"
-    model_id = "Kong et al. high-resolution piano transcription (CRNN Note_pedal, PyTorch CPU)"
+    model_id = "Kong et al. high-resolution piano transcription (CRNN Note_pedal, PyTorch)"
     CHECKPOINT_ENV = "SC_PIANO_CHECKPOINT"
     DEFAULT_FILENAME = "note_F1=0.9677_pedal_F1=0.9186.pth"
     DOCUMENTED_URL = (
         "https://zenodo.org/record/4034264/files/"
         "CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1"
     )
+    # Public mirror of the same checkpoint (Zenodo returned HTTP 500 on 2026-12-17).
+    MIRROR_URL = (
+        "https://huggingface.co/xavriley/midi-transcription-models/resolve/main/"
+        "note_F1%3D0.9677_pedal_F1%3D0.9186.pth"
+    )
+    CHECKPOINT_SHA256 = "c3fa9730725bf4a762f1c14bc80cd5986eacda01b026f5a4a2525cd607876141"
+    _model_cache: tuple[str, int, str, object] | None = None
+
+    @classmethod
+    def _get_model(cls, ckpt: Path, device: str):
+        import torch
+        from piano_transcription_inference import config
+        from piano_transcription_inference.models import Note_pedal
+
+        from .safe_checkpoint import load_checkpoint
+
+        mtime_ns = ckpt.stat().st_mtime_ns
+        cache_key = (str(ckpt), mtime_ns, device)
+        if cls._model_cache is not None and cls._model_cache[:3] == cache_key:
+            return cls._model_cache[3]
+        model = Note_pedal(
+            frames_per_second=config.frames_per_second, classes_num=config.classes_num
+        )
+        state = load_checkpoint(ckpt, device=device)
+        if "model" not in state:
+            raise BackendUnavailable("ByteDance piano checkpoint has no 'model' state.")
+        model.load_state_dict(state["model"], strict=False)
+        if device == "cuda":
+            model.to(torch.device(device))
+        model.eval()
+        cls._model_cache = (*cache_key, model)
+        return model
 
     def _version(self) -> str | None:
         try:
@@ -434,27 +564,119 @@ class ByteDancePianoBackend:
         p = self.default_checkpoint()
         return p.exists() and p.stat().st_size >= 1.6e8
 
-    def transcribe(self, wav_path: str | Path, cfg: TranscriptionConfig) -> TranscriptionResult:
+    def download(self) -> Path:
+        """Fetch the checkpoint from the public mirror and verify size and digest before use."""
+        import hashlib
+        import urllib.request
+
+        target = self.default_checkpoint()
+        if self.available():
+            return target
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".part")
+        digest = hashlib.sha256()
+        with urllib.request.urlopen(self.MIRROR_URL, timeout=60) as response, open(partial, "wb") as out:
+            while True:
+                chunk = response.read(1 << 20)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                out.write(chunk)
+        if partial.stat().st_size < 1.6e8 or digest.hexdigest() != self.CHECKPOINT_SHA256:
+            partial.unlink(missing_ok=True)
+            raise BackendUnavailable(
+                "Downloaded piano checkpoint did not match the expected size or SHA-256 digest; it was discarded."
+            )
+        partial.replace(target)
+        return target
+
+    def transcribe(
+        self,
+        wav_path: str | Path,
+        cfg: TranscriptionConfig,
+        *,
+        progress_cb: TranscribeProgressCallback | None = None,
+        cancel_event=None,
+    ) -> TranscriptionResult:
         ckpt = self.default_checkpoint()
         if not self.available():
             raise BackendUnavailable(
                 "ByteDance piano checkpoint is not available. The documented Zenodo URL returned "
                 f"HTTP 500 on 2026-12-17: {self.DOCUMENTED_URL}\n"
-                f"Place the ~165 MB checkpoint at {ckpt} (or set {self.CHECKPOINT_ENV}) and retry. "
-                "No benchmark result is reported for this model."
+                f"Place the ~165 MB checkpoint at {ckpt} (or set {self.CHECKPOINT_ENV}) and retry, "
+                "or run `sscribe backends --download-piano` to fetch it from the public mirror."
             )
         try:
-            import librosa
-            import torch
-            from piano_transcription_inference import PianoTranscription, sample_rate
+            import contextlib
+            import sys
 
+            import librosa
+            import numpy as np
+            import torch
+            from piano_transcription_inference import PianoTranscription, config, sample_rate
+            from piano_transcription_inference.utilities import RegressionPostProcessor
+
+            if cancel_event is not None and cancel_event.is_set():
+                raise TranscriptionCancelled("Job cancelled by user")
             t0 = time.perf_counter()
+            if progress_cb is not None:
+                progress_cb(0.04, "Loading high-resolution piano model…")
             audio, _ = librosa.load(str(wav_path), sr=sample_rate, mono=True)
             device = "cuda" if cfg.device == "cuda" and torch.cuda.is_available() else "cpu"
-            transcriptor = PianoTranscription(device=device, checkpoint_path=str(ckpt))
-            with tempfile.TemporaryDirectory() as td:
-                midi_tmp = str(Path(td) / "diag.mid")
-                result = transcriptor.transcribe(audio, midi_tmp)
+            torch_device = torch.device(device)
+            # The upstream constructor calls torch.load() without weights_only on a
+            # legacy-format pickle. Build the model here and load through the
+            # allowlisted loader instead (see safe_checkpoint.py).
+            transcriptor = PianoTranscription.__new__(PianoTranscription)
+            transcriptor.segment_samples = sample_rate * 10
+            transcriptor.frames_per_second = config.frames_per_second
+            transcriptor.classes_num = config.classes_num
+            transcriptor.onset_threshold = 0.3
+            transcriptor.offset_threshod = 0.3
+            transcriptor.frame_threshold = 0.1
+            transcriptor.pedal_offset_threshold = 0.2
+            transcriptor.model = self._get_model(ckpt, device)
+
+            # Same segmentation as the upstream transcribe(): 10 s windows, 50 % overlap.
+            mono = audio[None, :]
+            audio_len = mono.shape[1]
+            pad_len = int(np.ceil(audio_len / transcriptor.segment_samples)) * transcriptor.segment_samples - audio_len
+            mono = np.concatenate((mono, np.zeros((1, pad_len))), axis=1)
+            segments = transcriptor.enframe(mono, transcriptor.segment_samples)
+            if progress_cb is not None:
+                progress_cb(0.08, f"Detecting notes (0/{len(segments)} segments)")
+            output_dict = _forward_with_progress(
+                transcriptor.model,
+                segments,
+                torch_device,
+                progress_cb=progress_cb,
+                cancel_event=cancel_event,
+            )
+            max_frames = int(np.ceil(audio_len / sample_rate * transcriptor.frames_per_second)) + 2
+            for key in output_dict:
+                output_dict[key] = transcriptor.deframe(output_dict[key])[0:max_frames]
+            if progress_cb is not None:
+                progress_cb(0.96, "Extracting note and pedal events…")
+            post = RegressionPostProcessor(
+                transcriptor.frames_per_second,
+                classes_num=transcriptor.classes_num,
+                onset_threshold=transcriptor.onset_threshold,
+                offset_threshold=transcriptor.offset_threshod,
+                frame_threshold=transcriptor.frame_threshold,
+                pedal_offset_threshold=transcriptor.pedal_offset_threshold,
+            )
+            with contextlib.redirect_stdout(sys.stderr):
+                result = {"est_note_events": post.output_dict_to_midi_events(output_dict)}
+            # Upstream returns (note_events, pedal_events).
+            note_tuple = result["est_note_events"]
+            if isinstance(note_tuple, tuple) and len(note_tuple) == 2 and isinstance(note_tuple[0], list):
+                result["est_note_events"], result["est_pedal_events"] = note_tuple
+            # Per-note frame activity, averaged over the sounding span: an
+            # uncalibrated score used only for ranking and optional filtering.
+            frame_out = output_dict.get("frame_output")
+            # (segments, batch, frames, 88 keys from A0 = MIDI 21), flattened to (frames, 88).
+            frame_mat = np.asarray(frame_out, dtype=np.float32).reshape(-1, transcriptor.classes_num) if frame_out is not None else None
+            fps = transcriptor.frames_per_second
             raw, pedal_events = [], []
             for ev in result.get("est_note_events", []):
                 if isinstance(ev, dict):
@@ -466,14 +688,32 @@ class ByteDancePianoBackend:
                     on, off, pitch, vel = ev[0], ev[1], ev[2], ev[3]
                 if on is None or off is None or pitch is None:
                     continue
-                raw.append((float(on), float(off), int(pitch), None, int(vel) if vel is not None else None))
+                conf = None
+                key = int(pitch) - 21  # A0
+                if frame_mat is not None and 0 <= key < frame_mat.shape[1]:
+                    f0, f1 = int(on * fps), max(int(on * fps) + 1, int(off * fps))
+                    span = frame_mat[f0:f1, key]
+                    conf = round(float(span.mean()), 4) if len(span) else None
+                raw.append((float(on), float(off), int(pitch), conf, int(vel) if vel is not None else None))
             for pev in result.get("est_pedal_events", []):
                 if isinstance(pev, dict):
                     pedal_events.append({k: float(v) for k, v in pev.items() if isinstance(v, (int, float))})
-                else:
-                    pedal_events.append({"raw": [float(x) for x in pev]})
+                elif len(pev) >= 2:
+                    pedal_events.append({"onset": float(pev[0]), "offset": float(pev[1])})
             events = _make_events(raw)
+            removed = 0
+            if cfg.suppress_release_echoes:
+                events, removed = suppress_release_echoes(events)
             runtime = time.perf_counter() - t0
+            warnings = [
+                "Velocity is reported by the model (uncalibrated). "
+                "Per-note confidence is the mean frame activity over the note, an uncalibrated model score."
+            ]
+            if removed:
+                warnings.append(
+                    f"Removed {removed} brief same-pitch fragment(s) that began within 50 ms of the previous "
+                    "note's release (release echoes); review fast repeated notes."
+                )
             return TranscriptionResult(
                 events=events,
                 backend=self.name,
@@ -482,12 +722,9 @@ class ByteDancePianoBackend:
                 runtime_sec=round(runtime, 3),
                 device=str(device),
                 pedal_events=pedal_events,
-                warnings=[
-                    "Velocity is reported by the model (uncalibrated). "
-                    "Per-note confidence is not exposed; confidence is null."
-                ],
+                warnings=warnings,
             )
-        except BackendUnavailable:
+        except (BackendUnavailable, TranscriptionCancelled):
             raise
         except Exception as exc:  # pragma: no cover - model/runtime-specific
             raise BackendUnavailable(f"ByteDance piano transcription failed: {type(exc).__name__}: {exc}") from exc
@@ -614,7 +851,7 @@ class SwiftF0Backend:
                 warnings=warnings,
                 f0_contour=f0_contour,
             )
-        except BackendUnavailable:
+        except (BackendUnavailable, TranscriptionCancelled):
             raise
         except Exception as exc:  # pragma: no cover - runtime-specific
             raise BackendUnavailable(f"SwiftF0 transcription failed: {type(exc).__name__}: {exc}") from exc
@@ -635,7 +872,13 @@ def resolve_backend_name(name: str, mode: str = "solo_piano") -> str:
     return name
 
 
-def transcribe_audio(wav_path: str | Path, cfg: TranscriptionConfig) -> TranscriptionResult:
+def transcribe_audio(
+    wav_path: str | Path,
+    cfg: TranscriptionConfig,
+    *,
+    progress_cb: TranscribeProgressCallback | None = None,
+    cancel_event=None,
+) -> TranscriptionResult:
     """Run the selected backend on a decoded PCM WAV file."""
     # Optional conservative denoising for noisy microphone recordings.
     actual_wav: str | Path = wav_path
@@ -679,7 +922,16 @@ def transcribe_audio(wav_path: str | Path, cfg: TranscriptionConfig) -> Transcri
             )
 
         name = resolve_backend_name(cfg.backend, cfg.mode)
-        result = BACKENDS[name]().transcribe(actual_wav, cfg)
+        backend_inst = BACKENDS[name]()
+        if name in ("bytedance_piano", "basic_pitch"):
+            result = backend_inst.transcribe(
+                actual_wav,
+                cfg,
+                progress_cb=progress_cb,
+                cancel_event=cancel_event,
+            )
+        else:
+            result = backend_inst.transcribe(actual_wav, cfg)
         result.warnings = extra_warnings + list(result.warnings)
     finally:
         if tmp_dir_obj is not None:
@@ -709,7 +961,11 @@ def backend_status() -> dict:
             if name == "swift_f0":
                 detail = "ready (monophonic melody tracker)" if available else "not installed (install swift-f0)"
             elif name == "bytedance_piano":
-                detail = "checkpoint present" if available else "checkpoint missing (see docs)"
+                detail = (
+                    "checkpoint present (high-resolution piano: notes, velocity and sustain pedal)"
+                    if available
+                    else "checkpoint missing (run: sscribe backends --download-piano)"
+                )
             else:
                 detail = "ready" if available else "unavailable"
         status[name] = {

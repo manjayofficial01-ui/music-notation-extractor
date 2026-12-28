@@ -47,6 +47,36 @@ def _wait_for_job(client: TestClient, job_id: str, timeout: float = 120.0) -> di
     raise AssertionError(f"Job did not finish in time: {json.dumps(last)[:400]}")
 
 
+def test_model_download_is_offered_only_for_the_piano_engine(client, monkeypatch):
+    assert client.post("/api/backends/basic_pitch/download").status_code == 404
+    from sc_engine.transcribe import ByteDancePianoBackend
+
+    class _Fake(ByteDancePianoBackend):
+        def download(self):
+            return self.default_checkpoint()
+
+        def available(self):
+            return True
+
+    monkeypatch.setattr("sc_engine.transcribe.ByteDancePianoBackend", _Fake)
+    res = client.post("/api/backends/bytedance_piano/download")
+    assert res.status_code == 200
+    assert res.json()["available"] is True
+
+
+def test_model_download_failure_is_reported_without_crashing(client, monkeypatch):
+    from sc_engine.transcribe import ByteDancePianoBackend
+
+    class _Broken(ByteDancePianoBackend):
+        def download(self):
+            raise OSError("network unreachable")
+
+    monkeypatch.setattr("sc_engine.transcribe.ByteDancePianoBackend", _Broken)
+    res = client.post("/api/backends/bytedance_piano/download")
+    assert res.status_code == 502
+    assert "network unreachable" in res.json()["detail"]
+
+
 def test_health_lists_scope_and_backends(client):
     res = client.get("/api/health")
     assert res.status_code == 200

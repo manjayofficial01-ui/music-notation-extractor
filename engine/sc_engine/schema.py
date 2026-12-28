@@ -122,6 +122,7 @@ class TranscriptionConfig:
     refine_offsets: bool = True  # Basic Pitch solo piano only
     detect_octaves: bool = True  # Spectral octave-doubling recovery for solo piano
     detect_pedal: bool = True  # Acoustic proxy sustain-pedal detection for solo piano
+    suppress_release_echoes: bool = True  # high-resolution piano only; drop brief same-pitch release fragments
     denoise: str = "auto"  # off | auto | on (conservative rumble + spectral gate for noisy mics)
 
     def to_dict(self) -> dict[str, Any]:
@@ -142,6 +143,8 @@ class TranscriptionConfig:
             raise SchemaError("detect_octaves must be a boolean")
         if not isinstance(cfg.detect_pedal, bool):
             raise SchemaError("detect_pedal must be a boolean")
+        if not isinstance(cfg.suppress_release_echoes, bool):
+            raise SchemaError("suppress_release_echoes must be a boolean")
         if cfg.denoise not in ("off", "auto", "on"):
             raise SchemaError(f"Unsupported denoise mode: {cfg.denoise}")
         if cfg.backend not in ("basic_pitch", "bytedance_piano", "swift_f0", "auto"):

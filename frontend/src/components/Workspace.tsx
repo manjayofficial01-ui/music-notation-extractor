@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { APP_ICON_SRC } from '../lib/runtime'
+import { APP_ICON_SRC, APP_VERSION } from '../lib/runtime'
 import { putScore, reengrave, scoreOps, theoryCheck } from '../api'
 import { timelineToSynthNotes, type SynthNote } from '../lib/synth'
 import {
@@ -667,6 +667,9 @@ export default function Workspace(props: Props) {
             <button type="button" className="brand brand-on-dark" onClick={props.onBack} aria-label="music-notation-extractor home">
               <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
               <span className="brand-word">music-notation-extractor</span>
+              <span className="brand-version" aria-label={`Version ${health?.engine_version ?? APP_VERSION}`}>
+                v{health?.engine_version ?? APP_VERSION}
+              </span>
             </button>
           </div>
         </header>
@@ -739,6 +742,9 @@ export default function Workspace(props: Props) {
           <button type="button" className="brand brand-on-dark" onClick={props.onBack} aria-label="music-notation-extractor home">
             <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
             <span className="brand-word">music-notation-extractor</span>
+            <span className="brand-version" aria-label={`Version ${health?.engine_version ?? APP_VERSION}`}>
+              v{health?.engine_version ?? APP_VERSION}
+            </span>
           </button>
         </div>
         <div className="topbar-actions" role="group" aria-label="Sheet tools">

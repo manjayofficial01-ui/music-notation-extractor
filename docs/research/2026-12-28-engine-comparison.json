@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-28",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "cpu_count": 16,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU (not used; all runs CPU)"
+  },
+  "purpose": "Choose the default piano detection engine for music-notation-extractor 0.10.0 by measuring the candidates on the project's synthetic fixtures and, for the first time, on a real recording with trusted note labels.",
+  "candidates": {
+    "basic_pitch": "Spotify Basic Pitch ICASSP 2022 (ONNX, Apache-2.0) - the 0.9.0 default, with release refinement and octave-doubling recovery enabled",
+    "bytedance_piano": "Kong et al. 2021 high-resolution piano transcription, CRNN Note_pedal (PyTorch CPU, MIT) - notes + velocity + sustain-pedal regression; loaded through engine/sc_engine/safe_checkpoint.py (allowlisted unpickler); release-echo suppression enabled"
+  },
+  "fixture_results": {
+    "metric": "pitch+onset F1 / onset+offset (full note) F1 at 50 ms onset tolerance, max(50 ms, 20% of reference length) offset tolerance",
+    "dev_6_synthetic_piano": {
+      "basic_pitch": { "pitch_onset_f1": 0.9859, "full_note_f1": 0.9577 },
+      "bytedance_piano": { "pitch_onset_f1": 0.9041, "full_note_f1": 0.8219 }
+    },
+    "eval_6_synthetic_piano": {
+      "basic_pitch": { "pitch_onset_f1": 0.907, "full_note_f1": 0.8197 },
+      "bytedance_piano": { "pitch_onset_f1": 0.9284, "full_note_f1": 0.8433 }
+    },
+    "sampled_3_generaluser_patterns": {
+      "basic_pitch": { "pitch_onset_f1": 0.9244, "full_note_f1": 0.6387 },
+      "bytedance_piano": { "pitch_onset_f1": 0.918, "full_note_f1": 0.8852 }
+    }
+  },
+  "real_recording_result": {
+    "source": "MAESTRO v3.0.0 held-out test split (Disklavier, Scarlatti Sonata K. 132, 2014), first 38 s, reference from the paired MIDI after a tempo-map time walk",
+    "reference_notes_in_window": 250,
+    "basic_pitch": { "attack_f1": 0.4469, "full_note_f1": 0.0782 },
+    "bytedance_piano": { "attack_f1": 0.9211, "full_note_f1": 0.3271 },
+    "interpretation": "Both models miss offsets on real expressive playing (offsets are hard everywhere), but the high-resolution model recovers more than twice as many real attacks. This measurement decided the default."
+  },
+  "runtime": {
+    "basic_pitch_38s_clip_sec": 3.1,
+    "bytedance_piano_38s_clip_sec": 61.1,
+    "note": "The high-resolution CRNN is roughly 20x slower on CPU; it remains real-time-capable on GPU, which the desktop build does not require."
+  },
+  "candidates_evaluated_and_rejected": {
+    "transkun_v2": "ISMIR 2024 semi-CRF transformer; strong published MAPS/SMD numbers, but its pip package has no Windows build for one dependency (ncls) and could not be benchmarked on this machine.",
+    "aria_amt": "EleutherAI Apache-2.0 Whisper-style seq2seq piano model; released inference path is CUDA-only, so it cannot run in the app's CPU environment.",
+    "muscriptor": "Kyutai multi-instrument transcription (2026); weights are CC BY-NC 4.0 (non-commercial) and gated, several GB with GPU requirement - out of scope for this offline desktop app."
+  },
+  "soundfont_playback": {
+    "tested": "MuseScore_General.sf3 (309 presets, MIT) against the bundled GeneralUser GS (287 presets) through the app's spessasynth_core engine",
+    "result": "MuseScore samples are Ogg-compressed and the engine's decoder returns silence for every tested preset (piano, violin, strings, flute); GeneralUser GS renders normally. Bundled bank unchanged; user-supplied .sf2 support already covers users who want MuseScore sounds."
+  },
+  "verovio": "6.5.0 (2026-12-20) verified side-by-side: all 258 engine tests pass and engraved element counts are identical to 6.4.1 on a real score. The installed environment keeps 6.4.1 because long-running local server processes hold the Windows DLL; the pin can be bumped on the next clean rebuild."
+}

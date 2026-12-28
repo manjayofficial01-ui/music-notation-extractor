@@ -1,6 +1,6 @@
 [project]
 name = "sc-engine"
-version = "0.9.0"
+version = "0.10.0"
 description = "music-notation-extractor audio-to-notation engine: note detection, timing analysis, engraving and exports"
 license = { text = "MIT" }
 requires-python = ">=3.11"

@@ -5,4 +5,4 @@ performance timing (seconds) is never overwritten by the notated timing
 (quarter lengths).
 """
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"

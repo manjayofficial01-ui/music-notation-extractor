@@ -1,5 +1,5 @@
 import type { Job, StageStatus } from '../types'
-import { APP_ICON_SRC } from '../lib/runtime'
+import { APP_ICON_SRC, APP_VERSION } from '../lib/runtime'
 import Icon from './Icon'
 
 interface Props {
@@ -29,6 +29,7 @@ export default function JobProgress({ job, onCancel, onRetry, onBack }: Props) {
           <button type="button" className="brand brand-on-dark" onClick={onBack} aria-label="music-notation-extractor home">
             <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
             <span className="brand-word">music-notation-extractor</span>
+            <span className="brand-version" aria-label={`Version ${APP_VERSION}`}>v{APP_VERSION}</span>
           </button>
         </div>
       </header>
@@ -78,7 +79,7 @@ export default function JobProgress({ job, onCancel, onRetry, onBack }: Props) {
               <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={job.status === 'cancelling'}>
                 {job.status === 'cancelling' ? 'Stopping…' : 'Cancel analysis'}
               </button>
-              <p className="progress-note">Cancel takes effect after the current stage finishes.</p>
+              <p className="progress-note">Cancel stops between segments or after the current stage.</p>
             </div>
           )}
 

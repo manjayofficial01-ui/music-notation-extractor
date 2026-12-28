@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>music-notation-extractor</title>
+    <title>music-notation-extractor v0.10.0</title>
     <style>
       :root {
         --paper: #f4f0e7;
@@ -67,13 +67,27 @@
         0% { transform: translateX(-110%); }
         100% { transform: translateX(260%); }
       }
+      .version {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        vertical-align: middle;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-family: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--accent);
+        background: var(--paper);
+      }
       .small { font-size: 12px; }
     </style>
   </head>
   <body>
     <main class="panel">
       <img class="mark" src="assets/icon.png" alt="" width="56" height="56" />
-      <h1>music-notation-extractor</h1>
+      <h1>music-notation-extractor <span class="version">v0.10.0</span></h1>
       <p>Starting the local analysis engine…</p>
       <div class="bar" role="progressbar" aria-label="Starting"></div>
       <p class="small">The first start can take a few seconds while the note model loads.</p>

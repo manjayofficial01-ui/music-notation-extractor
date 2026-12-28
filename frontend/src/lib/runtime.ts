@@ -33,4 +33,5 @@ export const HOSTED_API_BASE: string =
  */
 export const ASSET_BASE: string = IS_ANNA ? './' : '/'
 export const APP_ICON_SRC: string = `${ASSET_BASE}icon.svg`
+export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
 export const DEFAULT_SOUNDFONT_CHUNKS: number = IS_ANNA ? 4 : 0

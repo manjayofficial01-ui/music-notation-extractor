@@ -1,7 +1,7 @@
 {
   "name": "music-notation-extractor-desktop",
   "productName": "music-notation-extractor",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "music-notation-extractor desktop app: local audio-to-sheet-music transcription, score editing, and export",
   "main": "main.cjs",

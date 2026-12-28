@@ -15,7 +15,7 @@ binaries = []
 hiddenimports = []
 
 # Packages that load non-code assets at runtime.
-for package in ("basic_pitch", "swift_f0", "verovio", "imageio_ffmpeg"):
+for package in ("basic_pitch", "swift_f0", "verovio", "imageio_ffmpeg", "piano_transcription_inference", "torchlibrosa"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     datas += pkg_datas
     binaries += pkg_binaries
@@ -49,6 +49,7 @@ hiddenimports += [
     "sc_engine.notation",
     "sc_engine.export",
     "sc_engine.transcribe",
+    "sc_engine.safe_checkpoint",
     "sc_engine.sargam",
     "sc_engine.timing",
     "sc_engine.synth",
@@ -57,12 +58,10 @@ hiddenimports += [
     "swift_f0.music",
 ]
 
-# The optional ByteDance model and PyTorch are not used by the default backend.
+# Heavy frameworks not used by the desktop backend.
 excludes = [
-    "torch",
     "torchaudio",
     "torchvision",
-    "piano_transcription_inference",
     "tensorflow",
     "coremltools",
     "tflite_runtime",

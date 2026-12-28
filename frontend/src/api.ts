@@ -35,6 +35,12 @@ export function getHealth(): Promise<Health> {
   return fetch('/api/health').then((r) => handle<Health>(r))
 }
 
+/** Desktop and local web only: fetch the optional high-resolution piano checkpoint (~172 MB). */
+export async function downloadPianoModel(): Promise<{ backend: string; available: boolean; path: string }> {
+  if (IS_WEB_SERVERLESS) return Promise.reject(new Error('Model download is available in the desktop and local web apps.'))
+  return fetch('/api/backends/bytedance_piano/download', { method: 'POST' }).then((r) => handle<{ backend: string; available: boolean; path: string }>(r))
+}
+
 export async function listJobs(): Promise<Job[]> {
   if (IS_WEB_SERVERLESS) return web.listJobs()
   const data = await fetch('/api/jobs').then((r) => handle<{ jobs: Job[] }>(r))

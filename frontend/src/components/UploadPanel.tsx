@@ -2,11 +2,14 @@ import { useRef, useState } from 'react'
 import { formatBytes } from '../lib/pitch'
 import { IS_ANNA, IS_WEB_SERVERLESS } from '../lib/runtime'
 import { WEB_MAX_AUDIO_SECONDS, WEB_MAX_SOURCE_BYTES, WEB_MAX_UPLOAD_BYTES } from '../lib/webAudioPrepare'
+import { downloadPianoModel } from '../api'
 import type { Health } from '../types'
 import Icon from './Icon'
 
 export interface UploadHints {
   refineOffsets: boolean
+  /** Detection engine name; omitted for the default. */
+  backend?: string
   key?: string
   timeSignature?: string
 }
@@ -18,19 +21,83 @@ interface Props {
   busyLabel?: string
   onUpload: (file: File, mode: string, hints: UploadHints) => Promise<void>
   onImport: (file: File) => Promise<void>
+  /** Re-read server status after a model download changes which engines are available. */
+  onHealthRefresh?: () => void
 }
 
 const DEFAULT_EXTENSIONS = ['wav', 'mp3', 'flac', 'm4a', 'ogg', 'mp4', 'mov', 'mkv', 'webm']
 const HINT_ORDER = ['wav', 'mp3', 'flac', 'm4a', 'ogg']
 
+const AUTO_FAST_DURATION_SEC = 90
+
+function formatDuration(sec: number): string {
+  const s = Math.max(0, Math.round(sec))
+  const m = Math.floor(s / 60)
+  const r = s % 60
+  return m > 0 ? `${m}m ${r}s` : `${r}s`
+}
+
+/** High-resolution piano takes ~0.5–1.4 s per second of audio on CPU (depending on load/thermals). */
+function estimateHiResMinutes(sec: number): string {
+  const lo = Math.max(10, Math.round(sec * 0.55))
+  const hi = Math.max(lo + 5, Math.round(sec * 1.4))
+  if (hi < 90) return `~${lo}–${hi}s`
+  return `~${Math.max(1, Math.round(lo / 60))}–${Math.max(2, Math.round(hi / 60))} min`
+}
+
+function probeMediaDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const el = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio')
+    const done = (dur: number | null) => {
+      el.removeAttribute('src')
+      el.load()
+      URL.revokeObjectURL(url)
+      resolve(dur && Number.isFinite(dur) && dur > 0 ? dur : null)
+    }
+    const timer = window.setTimeout(() => done(null), 4000)
+    el.preload = 'metadata'
+    el.onloadedmetadata = () => {
+      window.clearTimeout(timer)
+      done(el.duration)
+    }
+    el.onerror = () => {
+      window.clearTimeout(timer)
+      done(null)
+    }
+    el.src = url
+  })
+}
+
 export default function UploadPanel(props: Props) {
   const { health, busy, busyLabel } = props
   const [file, setFile] = useState<File | null>(null)
+  const [fileDurationSec, setFileDurationSec] = useState<number | null>(null)
   const [mode, setMode] = useState('solo_piano')
   const [keyHint, setKeyHint] = useState('')
   const [meterHint, setMeterHint] = useState('')
   const [refineOffsets, setRefineOffsets] = useState(true)
   const swiftAvailable = health?.backends?.swift_f0?.available !== false
+  // The high-resolution piano model reports itself only when its checkpoint is installed.
+  const hiResPiano = health?.backends?.bytedance_piano?.available === true
+  const [pianoEngine, setPianoEngine] = useState('bytedance_piano')
+  const [engineUserPicked, setEngineUserPicked] = useState(false)
+  const [autoSwitchedFast, setAutoSwitchedFast] = useState(false)
+  const [downloadingModel, setDownloadingModel] = useState(false)
+  const pianoModelMissing = health?.backends?.bytedance_piano?.available === false && !IS_WEB_SERVERLESS
+
+  const downloadModel = async () => {
+    setDownloadingModel(true)
+    setError(null)
+    try {
+      await downloadPianoModel()
+      props.onHealthRefresh?.()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setDownloadingModel(false)
+    }
+  }
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -64,14 +131,30 @@ export default function UploadPanel(props: Props) {
     }
     setError(null)
     setFile(next)
+    setFileDurationSec(null)
+    setAutoSwitchedFast(false)
+    void probeMediaDuration(next).then((dur) => {
+      setFileDurationSec(dur)
+      if (dur && !engineUserPicked && hiResPiano) {
+        if (dur > AUTO_FAST_DURATION_SEC) {
+          setPianoEngine('basic_pitch')
+          setAutoSwitchedFast(true)
+        } else {
+          setPianoEngine('bytedance_piano')
+          setAutoSwitchedFast(false)
+        }
+      }
+    })
   }
 
   const submit = async () => {
     if (!file || busy) return
     setError(null)
+    const effectivePianoEngine = hiResPiano ? pianoEngine : 'basic_pitch'
     try {
       await props.onUpload(file, mode, {
-        refineOffsets: mode === 'solo_piano' && refineOffsets,
+        refineOffsets: mode === 'solo_piano' && refineOffsets && effectivePianoEngine === 'basic_pitch',
+        backend: mode === 'solo_piano' && hiResPiano ? pianoEngine : undefined,
         key: keyHint || undefined,
         timeSignature: meterHint || undefined,
       })
@@ -183,7 +266,46 @@ export default function UploadPanel(props: Props) {
           </select>
         </label>
       </div>
-      {mode === 'solo_piano' && (
+      {mode === 'solo_piano' && pianoModelMissing && (
+        <div className="paper-note">
+          <p>
+            A high-resolution piano engine is available for more accurate notes on real recordings. It is a one-time
+            172 MB download from this app&apos;s model mirror; it is stored on this device and checked before use.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => void downloadModel()} disabled={busy || downloadingModel}>
+            {downloadingModel ? 'Downloading piano model…' : 'Download high-resolution piano model'}
+          </button>
+        </div>
+      )}
+      {mode === 'solo_piano' && hiResPiano && (
+        <div className="upload-engine">
+          <label className="field upload-mode">
+            <span>Piano detection engine</span>
+            <select
+              value={pianoEngine}
+              onChange={(e) => {
+                setEngineUserPicked(true)
+                setAutoSwitchedFast(false)
+                setPianoEngine(e.target.value)
+              }}
+              aria-label="Piano detection engine"
+            >
+              <option value="bytedance_piano">High-resolution piano (best accuracy, ~20× slower on CPU)</option>
+              <option value="basic_pitch">Lightweight — Basic Pitch (fast on CPU)</option>
+            </select>
+          </label>
+          <p className="upload-hint">
+            {pianoEngine === 'bytedance_piano'
+              ? fileDurationSec
+                ? `Detects notes, velocity and sustain pedal. Estimated CPU time for ${formatDuration(fileDurationSec)}: ${estimateHiResMinutes(fileDurationSec)}.`
+                : 'Detects notes, velocity and sustain pedal; takes roughly 20× longer than Basic Pitch on CPU (about 1 min per 38 s clip).'
+              : autoSwitchedFast && fileDurationSec
+                ? `Auto-selected fast Basic Pitch because this recording is ${formatDuration(fileDurationSec)} (High-resolution piano takes ${estimateHiResMinutes(fileDurationSec)} on CPU). Switch above if you want higher piano accuracy.`
+                : 'Fast lightweight engine; enable note-ending refinement below if needed.'}
+          </p>
+        </div>
+      )}
+      {mode === 'solo_piano' && (!hiResPiano || pianoEngine === 'basic_pitch') && (
         <label className="upload-hint">
           <input type="checkbox" checked={refineOffsets} onChange={(e) => setRefineOffsets(e.target.checked)} />
           {' '}Refine note endings from piano decay (experimental)

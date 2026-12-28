@@ -39,6 +39,8 @@ from sc_engine.score_doc import (
     TIES,
 )
 from sc_engine.score_ops import list_templates
+from fastapi import HTTPException
+
 from sc_engine.transcribe import backend_status
 
 from .config import ALLOWED_EXTENSIONS, ALLOWED_IMPORT_EXTENSIONS, FRONTEND_DIST, MAX_UPLOAD_BYTES
@@ -97,6 +99,23 @@ async def security_headers_middleware(request, call_next):
 @app.exception_handler(JobError)
 async def job_error_handler(_request, exc: JobError):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+
+
+@app.post("/api/backends/{name}/download")
+def download_backend(name: str):
+    """Fetch an optional model. Only the high-resolution piano checkpoint is offered."""
+    if name != "bytedance_piano":
+        raise HTTPException(status_code=404, detail="Unknown or non-downloadable backend")
+    from sc_engine.transcribe import BackendUnavailable, ByteDancePianoBackend
+
+    backend = ByteDancePianoBackend()
+    try:
+        path = backend.download() if hasattr(backend, "download") else backend.default_checkpoint()
+    except BackendUnavailable as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:  # network or disk failure
+        raise HTTPException(status_code=502, detail=f"Could not download the piano model: {exc}") from exc
+    return {"backend": "bytedance_piano", "available": backend.available(), "path": str(path)}
 
 
 @app.get("/api/health")

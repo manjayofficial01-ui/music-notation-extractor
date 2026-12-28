@@ -546,7 +546,7 @@ def tool_analyze_acoustics(args: dict[str, Any]) -> dict[str, Any]:
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "get_status",
-        "description": "Report engine version, available transcription backends (Basic Pitch, SwiftF0), supported keys/meters/formats, Sargam options and the default output directory. Call this first to check capabilities.",
+        "description": "Report engine version, available transcription backends (high-resolution piano, Basic Pitch, SwiftF0), supported keys/meters/formats, Sargam options and the default output directory. Call this first to check capabilities.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -579,7 +579,7 @@ TOOLS: list[dict[str, Any]] = [
                 "input_path": {"type": "string", "description": "Absolute path to a local audio/video file"},
                 "output_dir": {"type": "string", "description": "Directory for generated artifacts (default: MNE_MCP_OUTPUT_DIR or data/mcp/<name>)"},
                 "mode": {"type": "string", "enum": ["solo_piano", "indian_melody", "other_unvalidated"], "default": "solo_piano"},
-                "backend": {"type": "string", "enum": ["basic_pitch", "swift_f0"], "default": "basic_pitch"},
+                "backend": {"type": "string", "enum": ["basic_pitch", "bytedance_piano", "swift_f0"], "default": "basic_pitch"},
                 "title": {"type": "string"},
                 "key": {"type": "string"},
                 "time_signature": {"type": "string"},
