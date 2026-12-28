@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "python",
-  "buildCommand": "cd frontend && npm ci && npm run build -- --mode web",
+  "buildCommand": "python3 scripts/prune_hosted_site.py && cd frontend && npm ci && npm run build -- --mode web",
   "functions": {
     "app.py": {
       "maxDuration": 300,

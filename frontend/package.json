@@ -14,7 +14,8 @@
     "opensheetmusicdisplay": "^3.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "spessasynth_core": "^4.4.16"
+    "spessasynth_core": "^4.4.16",
+    "wasm-media-encoders": "^0.7.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -538,6 +538,8 @@ export default function Transport(props: Props) {
   }
 
   const pct = Math.max(0, Math.min(100, (displayTime / Math.max(0.1, duration)) * 100))
+  // Sampled score playback is available in every build, including Anna.
+  const playUnavailable = false
 
   return (
     <div className="transport">
@@ -550,6 +552,8 @@ export default function Transport(props: Props) {
           }}
           onClick={togglePlay}
           aria-label={playing ? 'Pause' : 'Play'}
+          disabled={playUnavailable}
+          title={playUnavailable ? 'Playback is unavailable for this score.' : undefined}
         >
           <Icon name={playing ? 'pause' : 'play'} size={20} />
           <span>{playing ? 'Pause' : 'Play'}</span>
@@ -559,7 +563,8 @@ export default function Transport(props: Props) {
           className="transport-stop"
           onClick={stop}
           aria-label="Stop and return to start"
-          title="Stop and return to start"
+          title={playUnavailable ? undefined : 'Stop and return to start'}
+          disabled={playUnavailable}
         >
           <Icon name="stop" size={18} />
           <span>Stop</span>
@@ -610,7 +615,7 @@ export default function Transport(props: Props) {
             title="Play the score with sampled instruments (SoundFont) and human phrasing"
             onClick={() => switchMode('synth')}
           >
-            {allowOriginal ? 'Natural score' : 'Natural score'}
+            Natural score
           </button>
         </div>
       </div>

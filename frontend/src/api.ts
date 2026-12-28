@@ -58,8 +58,8 @@ export interface UploadOptions {
   timeSignature?: string
 }
 
-export async function createJob(file: File, opts: UploadOptions): Promise<Job> {
-  if (IS_WEB_SERVERLESS) return web.createJob(file, opts)
+export async function createJob(file: File, opts: UploadOptions, onProgress?: (message: string) => void): Promise<Job> {
+  if (IS_WEB_SERVERLESS) return web.createJob(file, opts, onProgress)
   const form = new FormData()
   form.append('file', file)
   form.append('mode', opts.mode)

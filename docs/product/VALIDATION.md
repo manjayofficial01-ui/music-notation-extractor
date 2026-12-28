@@ -1,5 +1,83 @@
 # Validation and evidence — ScoreScribe 0.8.0
 
+## Hosted web parity with the desktop app · 27 December 2026
+
+Goal: the Vercel serverless web app (root `app.py`, `web_backend/`) produces what the local/desktop app (`backend/app`, `engine/sc_engine`) produces. All parity results below were measured in the development environment by driving both real entrypoints with the same input; the built tree was subsequently deployed to Vercel and verified there (see "Deployed to Vercel production").
+
+### What changed
+
+- **The hosted function runs the desktop's own code.** `/api/compute/transcribe` calls `sc_engine.pipeline.run_pipeline` with the hosted note detector (ONNX Basic Pitch / SwiftF0) and timing analysis injected (`transcribe_fn` / `timing_fn`, defaults unchanged for the desktop). `/api/compute/import` calls `sc_engine.importing.import_score_file` (music21). The client receives the files those wrote — the MusicXML the sheet is drawn from, Score MIDI, Performance MIDI, timing CSV — plus the importer's/pipeline's own report and settings, instead of a parallel web implementation.
+- **Decode is the desktop's FFmpeg** (`sc_engine.media.extract_audio`, static binary from `imageio-ffmpeg==0.7.0`, pinned via `SC_FFMPEG`): every desktop format (WAV, MP3, FLAC, M4A, OGG, MP4, MOV, MKV, WebM). An isolation experiment showed the resampler, not the model runtime, was the only source of note-level drift.
+- **Timing is a NumPy/SciPy port of librosa 1.0.1** (`web_backend/librosa_port.py`; librosa's numba JIT recompiles on every cold start). `engine/tests/test_librosa_port.py` pins it: STFT and beat tracking bit-identical, onset strength within 1e-6, HPSS within 1e-6, per-frame chroma within 5e-5 (float32 accumulation noise), and `analyze_timing_web` returns the same grid dictionary as `analyze_timing` on three eval fixtures.
+- **Files over the 4.5 MB request cap are converted in the browser** (`frontend/src/lib/webAudioPrepare.ts`): decoded at the file's *own* sample rate — read from the container header by `audioContainerInfo.ts`, because Chromium's `decodeAudioData` otherwise silently resamples to the context rate — downmixed with the plain average FFmpeg uses for stereo, then sent as a lossless 16-bit WAV when it fits or Ogg Vorbis otherwise.
+- `requirements.txt`: added `music21==10.5.2` (notation and score import). `pretty_midi` and `mido` stay: the engine's Performance-MIDI and Score-MIDI writers import them lazily. The old web MIDI importer is gone. `vercel.json`'s `excludeFiles` only reaches project files, not installed packages, so `scripts/prune_hosted_site.py` (run from `buildCommand` after the dependency install) deletes music21's bundled corpus, its plotting stack and the scipy/numpy test suites from the installed site-packages.
+- Every lazily imported third-party package on the hosted code path was enumerated against `requirements.txt`: music21 (notation, import), pretty_midi (Performance MIDI), mido (Score MIDI), verovio/reportlab/svglib (PDF), onnxruntime/swift-f0/soundfile/soxr (transcription), imageio-ffmpeg (decode). The two remaining librosa imports in the engine (`denoise_audio`, `analyze_timing`) are not reached: the hosted functions for those stages are injected.
+
+### Parity results (`scripts/test_web_parity.py`)
+
+Both real entrypoints run in one process on the same input; everything the UI can load is diffed: score document, score map, timeline, theory view, warnings, engraving style/preflight, beat grid, note events, job settings/config/artifacts/report, MusicXML text, Score MIDI, Performance MIDI, timing CSV, PDF page content streams and engraved SVG pages.
+
+| Mode | Inputs | Result |
+| --- | --- | --- |
+| `--mode transcribe` | 17 recordings: `engine/fixtures/{eval,dev,acoustic-sim,indian}` (6 + 6 + 3 + 2), Basic Pitch and SwiftF0 | **17/17 bit-identical**, 0 tolerated numeric drift |
+| `--mode import` | 38 score files: 7 engine templates exported to MusicXML, score MIDI and performance MIDI; a hand-written music21 score as MusicXML, MIDI and MXL; 15 files from finished local jobs | **38/38 bit-identical** |
+
+Comparison normalisations (all confirmed harmless by rendering the same document twice on one server): line endings of text files, music21's random part id, Verovio's random per-render element ids (root id in CSS, milestone and tie classes), and PDF bytes compared as decompressed page content streams with fonts resolved to base names.
+
+What this found and fixed, in order of severity:
+
+- **Import was 0/15 identical.** Every hosted import dropped the chord symbols the desktop infers, a 41-measure MIDI import differed in written-note count (454 vs 457), and all five `performance.mid` files exported by this app failed to import on the hosted app ("overlapping notes… could not be normalized"). With the desktop importer: 38/38.
+- **The sheet was drawn from a different file.** The desktop draws and prints from music21's export of the built score; the hosted app serialized MusicXML from the score document — a different file throughout (page layout, part naming, credits, ids). Now the same file.
+- **Job fields differed**: hosted settings carried document-derived values where the desktop keeps the settings it ran with; import jobs carried `{}` instead of the default transcription config. Now identical.
+
+### Two assumptions corrected by measurement
+
+- FFmpeg's `-ac 1` downmix for stereo is a **plain average**, not `(L+R)/√2` (measured against `extract_audio` for PCM_16 and float input at 22.05, 44.1 and 48 kHz; the gain is 1.0 in every case).
+- Chromium's `decodeAudioData` **resamples to the context's sample rate**: a 48 kHz file decoded through `OfflineAudioContext(1, 1, 44100)` came back at 44.1 kHz with altered samples.
+
+### Browser checks (real Chromium 1.62 via Vite dev server)
+
+- 14 real FFmpeg-encoded containers (WAV PCM 48/22.05 kHz, WAV float 96 kHz, FLAC, Ogg Vorbis, Ogg Opus, MP3 44.1/22.05/32 kHz with ID3v2, M4A, MP4 and MOV with a leading video track, WebM, MKV with PCM and with Vorbis): the rate read from the header equals what `decodeAudioData` reports for all 14, so nothing is resampled in the browser. Covered by `frontend/src/lib/audioContainerInfo.test.ts` (22 tests) on the same fixtures.
+- Lossless path: a 4.6 MB stereo 48 kHz WAV (over the limit) → mono WAV at 48 kHz, 1,152,000 samples, max error 0.5 LSB against the expected average (16-bit rounding only).
+- Lossy path: 51 s mono 44.1 kHz → 103 KB Ogg Vorbis in 0.6 s; the engine's FFmpeg decodes it as 51.000 s, 44.1 kHz, mono. Zero page errors.
+
+### Automated checks (final run)
+
+- Engine: **248 passed** (227 before; +21 in `test_librosa_port.py`), exit 0. Backend: **49 passed** (38 before; +11 in `test_vercel_app.py`), exit 0. Frontend: **47 passed** (+34), `tsc --noEmit` clean, `npm run build -- --mode web` succeeds.
+- `test_vercel_app.py` covers health, templates, a real transcription through `run_pipeline`, upload limits (400 / 413 / 422), MIDI and MusicXML import, hints, corrupt files, PDF from pipeline MusicXML and from the document, engraved pages, Studio ops and theory check, Sargam. It caught a real bug: a corrupt MIDI left an open handle inside music21, so temp-directory cleanup raised on Windows and turned the 422 into a 500 (now `ignore_cleanup_errors=True`).
+- **The hosted path needs only what `requirements.txt` installs.** The dev environment has librosa, TensorFlow and basic_pitch, which would hide a lazy import of them inside the shared engine and make local parity look better than the deployed app. `test_needs_only_the_hosted_dependencies` makes those packages unimportable (and unloads them), then runs a full transcription and both imports: all succeed with the acoustic profile and every export present, and none of the blocked packages is loaded. The same check was run as a one-off with the same result.
+
+### Hosted limits and bundle
+
+- Vercel (docs, 11 Dec 2026): Python functions 500 MB uncompressed, Hobby 300 s and 2 GB, request and response bodies 4.5 MB each.
+- Estimated function bundle without bytecode: about 270 MB before this change (scipy 88, imageio-ffmpeg ~80 on Linux, onnxruntime 50, numpy 21, verovio 12, …) plus about 75 MB for music21 and its dependencies once the 64 MB corpus is excluded — roughly 345 MB, under the 500 MB cap with or without the corpus exclusion. This is an estimate from the Windows venv; the deployed size was not observed.
+- Clips are limited to 180 s and uploads to 4.2 MiB server-side; sources over 200 MB are not converted in the browser.
+
+### Deployed to Vercel production · 27 December 2026
+
+`vercel --prod` from this tree (deployment `ibonfihn7`, aliased to [music-notation-extractor.vercel.app](https://music-notation-extractor.vercel.app)):
+
+- **Build:** clean; the Python function bundle as built is **442.14 MB** (Vercel's 500 MB limit) — Vercel reported "exceeds the standard size; optimizing dependencies" and completed in 13 s. `scripts/prune_hosted_site.py` ran as part of `buildCommand` (music21 corpus/plotting stack and scipy/numpy test suites deleted from installed site-packages).
+- **Bundled FFmpeg executes on Vercel:** `/api/health` → `"decoding": "ffmpeg"`, `supported_extensions` includes M4A/MP4/MOV/MKV/WebM. A real production transcription of `eval_06_octaves.wav` returned 21 events, 99.38 BPM, C major — the same numbers as the local desktop pipeline — in 5.8 s including decode.
+- **All compute endpoints verified on production** (direct HTTPS, 9 checks): Basic Pitch transcription, SwiftF0 Indian melody (15 events, tuning +8.7 cents — identical to the local fixture benchmark), score-MIDI import round-trip through the music21 importer, Studio ops, theory check, engraved SVG proof, PDF (19.5 KB, `%PDF-`), Sargam, and upload-type rejection (400).
+- **Browser E2E against production** (`scripts/test_web_mode_browser.py --base-url https://music-notation-extractor.vercel.app`, Chromium): **9/9 steps passed, 0 page errors, 0 console errors** — web-mode home, template creation, Sargam, engraved proof, Theory re-check + auto-fix, MusicXML/PDF/MIDI/Sargam-TXT downloads, real Basic Pitch transcription with original-recording playback (MusicXML contained 43 `<note>` elements), MIDI import, and IndexedDB persistence across reload.
+
+### Not verified
+
+- A full 3-minute (180 s) clip on 1 vCPU: the longest production transcription measured so far is the 24 s fixture (5.8 s wall). Worst-case CPU time for a 180 s clip could approach the 300 s function limit on a cold 1 vCPU instance.
+- Firefox and Safari: the converter reads the rate the browser reports, so it adapts, but only Chromium was exercised.
+- Files over 4 MB are, by necessity, decoded and possibly lossy-encoded by the browser before the desktop pipeline sees them; parity for that path is to the converted signal, not the original file.
+- If the bundled FFmpeg cannot execute, the hosted app falls back to a soundfile + soxr decode (WAV/MP3/FLAC/OGG) that is accurate but not bit-identical.
+
+### Reproduce
+
+```
+.venv/Scripts/python.exe scripts/test_web_parity.py --mode all --json parity.json
+cd engine && ../.venv/Scripts/python.exe -m pytest tests/test_librosa_port.py -q
+cd backend && ../.venv/Scripts/python.exe -m pytest tests/test_vercel_app.py -q
+cd frontend && npx vitest run src/lib/audioContainerInfo.test.ts src/lib/webAudioPrepare.test.ts
+```
+
 ## 0.8.0 · Audio to score · 26 December 2026
 
 See the [research report](../research/AUDIO_TO_SCORE_080.md) for the methods, detection results, code paths, source index and limitations. Earlier sections below record previous builds.

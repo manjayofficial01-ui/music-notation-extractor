@@ -1,0 +1,8 @@
+{
+  "$schema": "anna-app-identity/v1",
+  "host": "https://anna.partners",
+  "app_id": 1391,
+  "slug": "music-notation-extractor",
+  "handle": "manjaydongol",
+  "first_published_at": "2026-12-27T17:18:33.556Z"
+}

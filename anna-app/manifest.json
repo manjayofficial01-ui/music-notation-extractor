@@ -1,0 +1,39 @@
+{
+  "schema": 4,
+  "system_prompt_addendum": "You are the assistant behind music-notation-extractor (an Anna App). When the user #mentions music-notation-extractor, open the app window via open_app_view('main'). You may pass an entry_payload with {\"action\":\"open\",\"job_id\":\"<id>\"} to open a saved score, but the app also works fully without a payload: the user can upload a recording, import a MIDI or MusicXML file, or start from a template inside the window. The app turns piano/melody recordings and score files into editable sheet music (staff or Sa Re Ga Ma notation), checks it with a music-theory re-checker, and exports MusicXML, PDF and MIDI. Transcription runs on the app's own cloud engine (traditional compute, 0 Energy): never offer to transcribe audio yourself or call llm tools for it. Keep your own reply minimal when the window opens.",
+  "tags": [
+    "music",
+    "notation",
+    "sheet-music",
+    "piano",
+    "transcription",
+    "midi",
+    "musicxml",
+    "sargam"
+  ],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "Music Notation Extractor",
+        "default": true,
+        "min_size": { "w": 420, "h": 560 },
+        "default_size": { "w": 1024, "h": 780 },
+        "max_size": { "w": 1600, "h": 1600 },
+        "single_instance": true,
+        "icon": "icon.svg"
+      }
+    ],
+    "browser_permissions": ["autoplay"],
+    "csp_overrides": {
+      "connect-src": ["https://music-notation-extractor.vercel.app"],
+      "media-src": ["blob:"],
+      "script-src": ["'wasm-unsafe-eval'"]
+    }
+  }
+}

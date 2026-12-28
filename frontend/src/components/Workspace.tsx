@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { APP_ICON_SRC } from '../lib/runtime'
 import { putScore, reengrave, scoreOps, theoryCheck } from '../api'
 import { timelineToSynthNotes, type SynthNote } from '../lib/synth'
 import {
@@ -664,7 +665,7 @@ export default function Workspace(props: Props) {
               <Icon name="arrow-left" />
             </button>
             <button type="button" className="brand brand-on-dark" onClick={props.onBack} aria-label="music-notation-extractor home">
-              <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" width={28} height={28} />
+              <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
               <span className="brand-word">music-notation-extractor</span>
             </button>
           </div>
@@ -736,7 +737,7 @@ export default function Workspace(props: Props) {
             <Icon name="arrow-left" />
           </button>
           <button type="button" className="brand brand-on-dark" onClick={props.onBack} aria-label="music-notation-extractor home">
-            <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" width={28} height={28} />
+            <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
             <span className="brand-word">music-notation-extractor</span>
           </button>
         </div>

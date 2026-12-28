@@ -1,0 +1,1 @@
+var e=new URL(`ogg-6ukCYODe.wasm`,import.meta.url).href;export{e as default};

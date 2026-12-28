@@ -35,6 +35,37 @@ def section(title: str, body: str) -> str:
     return f"\n{bar}\n{title}\n{bar}\n\n{body.strip()}\n"
 
 
+# libvorbis / libogg license, verbatim from https://github.com/xiph/vorbis (COPYING).
+XIPH_LICENSE = """Copyright (c) 2002-2020 Xiph.org Foundation
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of the Xiph.org Foundation nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."""
+
+
 def find_license_files(dist: md.Distribution) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     files = dist.files or []
@@ -179,6 +210,24 @@ def main() -> None:
         "7. React and React DOM (MIT)",
         "Copyright (c) Meta Platforms, Inc. and affiliates.\n\n"
         + read_text(ROOT / "frontend/node_modules/react/LICENSE"),
+    ))
+
+    # The hosted web app encodes recordings over the upload limit as Ogg Vorbis in the
+    # browser; the encoder's WebAssembly embeds libvorbis and libogg (BSD-style).
+    wme_pkg = json.loads(read_text(ROOT / "frontend/node_modules/wasm-media-encoders/package.json") or "{}")
+    parts.append(section(
+        "7b. wasm-media-encoders (Ogg Vorbis encoder for the hosted web upload, MIT) with libvorbis and libogg",
+        f"Package: wasm-media-encoders {wme_pkg.get('version', '')}\n"
+        "Repository: https://github.com/arseneyr/wasm-media-encoders\n\n"
+        "License: MIT (full text below; also bundled at node_modules/wasm-media-encoders/LICENSE).\n\n"
+        + read_text(ROOT / "frontend/node_modules/wasm-media-encoders/LICENSE")
+        + "\n\nThe package's WebAssembly module (ogg.wasm, shipped with the hosted web app) embeds the\n"
+        "reference libvorbis (https://xiph.org/vorbis/) and libogg (https://xiph.org/ogg/) encoders.\n"
+        "Both are distributed by the Xiph.Org Foundation under the BSD-style license below, with\n"
+        "\"Copyright (c) 2002-2020 Xiph.org Foundation\" (libvorbis) and \"Copyright (c) 2002, Xiph.org\n"
+        "Foundation\" (libogg) as their copyright lines.\n\n"
+        + XIPH_LICENSE
+        + "\n\nOnly the audio/ogg (Vorbis) encoder is used; the package's LAME MP3 encoder is not shipped.",
     ))
 
     parts.append(section(

@@ -1,0 +1,20 @@
+{
+  "slug": "music-notation-extractor",
+  "name": "Music Notation Extractor",
+  "version": "1.2.0",
+  "changelog": "Restored the Natural score playback button next to Original in the Anna app: bundled GeneralUser GS SoundFont (split into small chunks) and the AudioWorklet synthesizer, with Sound settings and playback for template and imported scores.",
+  "category": "creative",
+  "logo_file": "assets/logo.png",
+  "tagline": "Hear it. See the score. Audio & MIDI to editable sheet music.",
+  "description": "Turn a piano or melody recording into sheet music you can check, edit and export — or write your own score from a template. Upload a WAV/MP3/FLAC/M4A/OGG recording or an MP4/MOV/WebM video — there is no upload size limit: files of any length up to the 10-minute analysis window are sent at full quality through Anna storage and decoded on the server, where the app detects the notes, estimates tempo, meter and key, quantizes them into measures, and draws the staff notation. MIDI and MusicXML scores import the same way. Every written note, tie, articulation and dynamic is editable in the Score Studio; view the score as staff notation or Sa Re Ga Ma sargam; re-check the result with a music-theory report; export MusicXML, print-ready PDF, Score/Performance MIDI and sargam text. Detection runs the same engine as the desktop music-notation-extractor app on the project's own cloud compute (Basic Pitch and SwiftF0, traditional CPU — 0 Energy, no Anna AI calls): what you get here is what the desktop app produces, bit-identical in validation. Your scores are saved in your Anna library and follow your account.",
+  "keywords": [
+    "music notation",
+    "sheet music",
+    "audio to score",
+    "transcription",
+    "MIDI import",
+    "MusicXML",
+    "sargam",
+    "piano"
+  ]
+}

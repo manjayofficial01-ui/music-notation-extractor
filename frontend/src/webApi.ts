@@ -31,6 +31,20 @@ import type {
   TheoryReport,
   Timeline,
 } from './types'
+import { resolveUpload, stripExtension, WEB_MAX_UPLOAD_BYTES } from './lib/webAudioPrepare'
+import { HOSTED_API_BASE, IS_ANNA } from './lib/runtime'
+import * as annaStore from './lib/annaStore'
+
+export { WEB_MAX_UPLOAD_BYTES }
+
+/**
+ * Hosted API base: relative on the web deployment (same origin as the function),
+ * absolute in the Anna bundle (the iframe origin is anna.partners, so /api
+ * there is the platform, not this app's engine).
+ */
+function apiUrl(path: string): string {
+  return `${HOSTED_API_BASE}${path}`
+}
 
 export interface UploadOptions {
   refineOffsets?: boolean
@@ -57,9 +71,6 @@ export interface ScoreSettingsPayload {
   chord_overrides?: Record<string, string>
 }
 
-/** Client-side guard: matches MAX_WEB_UPLOAD_BYTES (4.2 MiB) under Vercel's 4.5 MB cap. */
-export const WEB_MAX_UPLOAD_BYTES = Math.floor(4.2 * 1024 * 1024)
-
 interface ServerBundle {
   score_doc: ScoreDoc
   score_map: ScoreMap
@@ -73,6 +84,8 @@ interface ServerBundle {
   musicxml: string
   exports: Record<string, { ok: boolean; error?: string }>
   settings: ScoreSettings
+  /** Job-level transcription settings for imports (the default config the local job store records). */
+  config?: Record<string, unknown>
   report: Job['report'] & Record<string, unknown>
   events_doc: NoteEventsDoc
   beat_grid?: Record<string, unknown>
@@ -80,6 +93,8 @@ interface ServerBundle {
   score_midi_b64?: string | null
   performance_midi_b64?: string | null
   removed_events_count?: number
+  /** "pipeline" when `musicxml` is the desktop pipeline's own file rather than a serialization of the document. */
+  musicxml_source?: 'pipeline' | 'doc'
 }
 
 interface StoredRecord {
@@ -100,7 +115,12 @@ interface StoredRecord {
   timing_csv?: string | null
   score_midi_b64?: string | null
   performance_midi_b64?: string | null
+  /** True while `musicxml` is still the desktop pipeline's own file (false once the score is edited). */
+  pipeline_musicxml?: boolean
   audio_blob?: Blob | null
+  /** What is actually sent to /api/compute/transcribe: the original file, or the browser-converted WAV/Ogg for files over the hosted limit. */
+  upload_blob?: Blob | null
+  upload_name?: string | null
   upload_opts?: UploadOptions
   upload_config?: Record<string, unknown>
   sargam_text_cache?: Record<string, string>
@@ -164,9 +184,13 @@ async function idbPut(record: StoredRecord): Promise<void> {
     // quota is exceeded or private mode blocks IndexedDB writes.
     console.warn('[web-storage] Could not persist job to IndexedDB:', err)
   }
+  // Anna: the sandboxed iframe shares anna.partners' origin store, so IndexedDB
+  // is only the instant-boot mirror; APS is the durable copy (fires debounced).
+  if (IS_ANNA) annaStore.mirrorRecord(record as unknown as annaStore.AnnaRecordLike)
 }
 
 async function idbDelete(id: string): Promise<void> {
+  if (IS_ANNA) annaStore.deleteRecord(id)
   try {
     const db = await openDb()
     await new Promise<void>((resolve) => {
@@ -227,6 +251,18 @@ async function ensureLoaded(): Promise<void> {
     } catch {
       // Memory-only fallback: keep loadAllPromise resolved so subsequent calls work.
     }
+    // Anna: restore scores saved to APS that this session mirror does not have
+    // yet (fresh session, another device, or an evicted origin store).
+    if (IS_ANNA) {
+      try {
+        await annaStore.hydrateInto(records as unknown as Map<string, annaStore.AnnaRecordLike>, (rec) => {
+          const stored = rec as unknown as StoredRecord
+          if (stored.job?.id) ensureMediaUrl(stored.job.id, stored.audio_blob ?? null)
+        })
+      } catch (err) {
+        console.warn('[web-storage] Anna APS hydration failed:', err)
+      }
+    }
   })()
   return loadAllPromise
 }
@@ -255,6 +291,64 @@ async function handle<T>(res: Response): Promise<T> {
     throw new Error(detail)
   }
   return (await res.json()) as T
+}
+
+/** POST the recording to the stateless transcribe endpoint (same form as the upload panel). */
+async function postTranscribe(upload: Blob, filename: string, opts: UploadOptions): Promise<ServerBundle> {
+  const form = new FormData()
+  form.append('file', upload, filename)
+  form.append('mode', opts.mode)
+  form.append('refine_offsets', String(opts.refineOffsets ?? true))
+  if (opts.backend) form.append('backend', opts.backend)
+  form.append('min_confidence', String(opts.minConfidence ?? 0.35))
+  form.append('grid', String(opts.grid ?? 16))
+  form.append('triplets', String(Boolean(opts.triplets)))
+  if (opts.title) form.append('title', opts.title)
+  if (opts.key) form.append('key', opts.key)
+  if (opts.timeSignature) form.append('time_signature', opts.timeSignature)
+  return fetch(apiUrl('/api/compute/transcribe'), { method: 'POST', body: form }).then((r) => handle<ServerBundle>(r))
+}
+
+/** POST a storage-URL transcription request (Anna path for recordings of any size). */
+async function postTranscribeRemote(url: string, filename: string, opts: UploadOptions): Promise<ServerBundle> {
+  const body: Record<string, unknown> = {
+    url,
+    filename,
+    mode: opts.mode,
+    refine_offsets: opts.refineOffsets ?? true,
+    min_confidence: opts.minConfidence ?? 0.35,
+    grid: opts.grid ?? 16,
+    triplets: Boolean(opts.triplets),
+  }
+  if (opts.backend) body.backend = opts.backend
+  if (opts.title) body.title = opts.title
+  if (opts.key) body.key = opts.key
+  if (opts.timeSignature) body.time_signature = opts.timeSignature
+  return postJson<ServerBundle>(apiUrl('/api/compute/transcribe-remote'), body)
+}
+
+/**
+ * Send one recording to the hosted engine over the right transport: direct
+ * multipart while it fits the hosted request-body cap, otherwise — inside the
+ * Anna app only — the original bytes go to Anna object storage (presigned PUT,
+ * full quality, no size limit) and the engine fetches them by URL.
+ */
+async function transcribeWithTransport(blob: Blob, filename: string, opts: UploadOptions): Promise<ServerBundle> {
+  if (IS_ANNA && blob.size > WEB_MAX_UPLOAD_BYTES) {
+    const url = await annaStore.uploadViaAnnaR2(blob, filename, blob.type || 'application/octet-stream')
+    return postTranscribeRemote(url, filename, opts)
+  }
+  return postTranscribe(blob, filename, opts)
+}
+
+/** The transcription settings the server used, as a TranscriptionConfig dict (like job.config locally). */
+function jobConfig(bundle: ServerBundle, opts: UploadOptions): Record<string, unknown> {
+  const fromServer = bundle.report?.config
+  if (fromServer && typeof fromServer === 'object') return fromServer
+  return {
+    backend: opts.backend || (opts.mode === 'indian_melody' ? 'swift_f0' : 'basic_pitch'),
+    mode: opts.mode,
+  }
 }
 
 function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
@@ -365,7 +459,10 @@ function recordFromBundle(
       bundle.performance_midi_b64 === KEEP_PREVIOUS
         ? (extras.performance_midi_b64 ?? null)
         : (bundle.performance_midi_b64 ?? null),
+    pipeline_musicxml: bundle.musicxml_source === 'pipeline',
     audio_blob: extras.audio_blob ?? null,
+    upload_blob: extras.upload_blob ?? null,
+    upload_name: extras.upload_name ?? null,
     upload_opts: extras.upload_opts,
     upload_config: extras.upload_config,
     sargam_text_cache: extras.sargam_text_cache ?? {},
@@ -397,6 +494,8 @@ function mergeBundleIntoRecord(rec: StoredRecord, bundle: ServerBundle, message 
   return {
     ...rec,
     job,
+    // An edited score is printed and drawn from its document from now on, as on the desktop.
+    pipeline_musicxml: false,
     score_doc: bundle.score_doc,
     score_map: bundle.score_map,
     timeline: bundle.timeline,
@@ -447,11 +546,11 @@ function contextForCompute(rec: StoredRecord): Record<string, unknown> {
 /* ---------------- Health, templates, jobs ---------------- */
 
 export function getHealth(): Promise<Health> {
-  return fetch('/api/health', { cache: 'no-store' }).then((r) => handle<Health>(r))
+  return fetch(apiUrl('/api/health'), { cache: 'no-store' }).then((r) => handle<Health>(r))
 }
 
 export function getTemplates(): Promise<TemplatesResponse> {
-  return fetch('/api/templates').then((r) => handle<TemplatesResponse>(r))
+  return fetch(apiUrl('/api/templates')).then((r) => handle<TemplatesResponse>(r))
 }
 
 export async function listJobs(): Promise<Job[]> {
@@ -465,43 +564,32 @@ export async function getJob(id: string): Promise<Job> {
   return (await requireRecord(id)).job
 }
 
-export async function createJob(file: File, opts: UploadOptions): Promise<Job> {
+export async function createJob(file: File, opts: UploadOptions, onProgress?: (message: string) => void): Promise<Job> {
   await ensureLoaded()
-  if (file.size > WEB_MAX_UPLOAD_BYTES) {
+  // Inside Anna, recordings larger than the hosted 4 MB body cap skip browser
+  // conversion entirely: the original file (audio or video, full quality, any
+  // size) goes to Anna object storage and the engine fetches it by URL.
+  // Web builds convert oversized files to mono WAV / Ogg Vorbis in the browser
+  // first (never resampled); smaller files always go up untouched so the server
+  // decodes them with the same FFmpeg as the desktop app.
+  const annaDirect = IS_ANNA && file.size > WEB_MAX_UPLOAD_BYTES
+  const upload = annaDirect
+    ? { blob: file as Blob, filename: file.name, mode: 'original' as const }
+    : await resolveUpload(file, onProgress)
+  if (!annaDirect && upload.blob.size > WEB_MAX_UPLOAD_BYTES) {
     throw new Error(
-      `File is larger than the ${(WEB_MAX_UPLOAD_BYTES / (1024 * 1024)).toFixed(1)} MB hosted web limit. ` +
+      `"${file.name}" is larger than the ${(WEB_MAX_UPLOAD_BYTES / 1048576).toFixed(1)} MB hosted web limit even after conversion. ` +
         'Trim the audio clip, or download the desktop app for offline files up to 500 MB.',
     )
   }
-  const form = new FormData()
-  form.append('file', file)
-  form.append('mode', opts.mode)
-  form.append('refine_offsets', String(opts.refineOffsets ?? true))
-  if (opts.backend) form.append('backend', opts.backend)
-  form.append('min_confidence', String(opts.minConfidence ?? 0.35))
-  form.append('grid', String(opts.grid ?? 16))
-  form.append('triplets', String(Boolean(opts.triplets)))
-  if (opts.title) form.append('title', opts.title)
-  if (opts.key) form.append('key', opts.key)
-  if (opts.timeSignature) form.append('time_signature', opts.timeSignature)
-
-  const bundle = await fetch('/api/compute/transcribe', { method: 'POST', body: form }).then((r) =>
-    handle<ServerBundle>(r),
-  )
-  const config: Record<string, unknown> = {
-    ...(bundle.report?.config ?? {}),
-    mode: opts.mode,
-    backend: opts.backend || (opts.mode === 'indian_melody' ? 'swift_f0' : 'basic_pitch'),
-    refine_offsets: opts.refineOffsets ?? true,
-    min_confidence: opts.minConfidence ?? 0.35,
-    grid: opts.grid ?? 16,
-    triplets: Boolean(opts.triplets),
-  }
+  onProgress?.('Analyzing recording…')
+  const bundle = await transcribeWithTransport(upload.blob, upload.filename, opts)
+  const config = jobConfig(bundle, opts)
   const id = newId()
   const job = buildJobFromBundle(bundle, {
     id,
     filename: file.name,
-    title: bundle.score_doc.title || file.name.replace(/\.[^.]+$/, ''),
+    title: bundle.score_doc.title || stripExtension(file.name),
     mediaType: file.type || 'audio/wav',
     sizeBytes: file.size,
     sourceKind: 'detected',
@@ -511,6 +599,8 @@ export async function createJob(file: File, opts: UploadOptions): Promise<Job> {
   const rec = recordFromBundle(bundle, {
     job,
     audio_blob: file,
+    upload_blob: upload.mode === 'original' ? null : upload.blob,
+    upload_name: upload.mode === 'original' ? null : upload.filename,
     upload_opts: opts,
     upload_config: config,
   })
@@ -526,7 +616,7 @@ export async function importScore(file: File, title?: string): Promise<Job> {
   const form = new FormData()
   form.append('file', file)
   if (title) form.append('title', title)
-  const bundle = await fetch('/api/compute/import', { method: 'POST', body: form }).then((r) =>
+  const bundle = await fetch(apiUrl('/api/compute/import'), { method: 'POST', body: form }).then((r) =>
     handle<ServerBundle>(r),
   )
   const job = buildJobFromBundle(bundle, {
@@ -534,7 +624,7 @@ export async function importScore(file: File, title?: string): Promise<Job> {
     mediaType: file.type || null,
     sizeBytes: file.size,
     sourceKind: 'import',
-    config: bundle.report?.config ?? {},
+    config: bundle.config ?? bundle.report?.config ?? {},
   })
   const rec = recordFromBundle(bundle, { job })
   await storeRecord(rec)
@@ -550,7 +640,7 @@ export async function createFromTemplate(payload: {
   measures?: number
 }): Promise<Job> {
   await ensureLoaded()
-  const bundle = await postJson<ServerBundle>('/api/compute/from-template', payload)
+  const bundle = await postJson<ServerBundle>(apiUrl('/api/compute/from-template'), payload)
   const filename = `${(bundle.score_doc.title || 'template').replace(/[^\w .-]+/g, '_')}.score`
   const job = buildJobFromBundle(bundle, {
     filename,
@@ -608,7 +698,16 @@ export async function retryJob(id: string): Promise<Job> {
     backend: (rec.job.config?.backend as string) || 'basic_pitch',
   }
   const blob = rec.audio_blob
-  const file = new File([blob], rec.job.filename || 'recording.wav', { type: rec.job.media_type || blob.type || 'audio/wav' })
+  // Re-use the browser-converted upload for recordings that needed it; otherwise
+  // the original file — sent via Anna object storage when it exceeds the hosted
+  // body cap (same transport as the first upload).
+  const rebuilt = new File([blob], rec.job.filename || 'recording.wav', { type: rec.job.media_type || blob.type || 'audio/wav' })
+  const upload =
+    rec.upload_blob && rec.upload_name
+      ? { blob: rec.upload_blob as Blob, filename: rec.upload_name }
+      : IS_ANNA && rebuilt.size > WEB_MAX_UPLOAD_BYTES
+        ? { blob: rebuilt as Blob, filename: rebuilt.name }
+        : await resolveUpload(rebuilt)
   const running: Job = {
     ...rec.job,
     status: 'running',
@@ -618,20 +717,7 @@ export async function retryJob(id: string): Promise<Job> {
   }
   await storeRecord({ ...rec, job: running })
   try {
-    const form = new FormData()
-    form.append('file', file)
-    form.append('mode', opts.mode)
-    form.append('refine_offsets', String(opts.refineOffsets ?? true))
-    if (opts.backend) form.append('backend', opts.backend)
-    form.append('min_confidence', String(opts.minConfidence ?? 0.35))
-    form.append('grid', String(opts.grid ?? 16))
-    form.append('triplets', String(Boolean(opts.triplets)))
-    if (opts.title) form.append('title', opts.title)
-    if (opts.key) form.append('key', opts.key)
-    if (opts.timeSignature) form.append('time_signature', opts.timeSignature)
-    const bundle = await fetch('/api/compute/transcribe', { method: 'POST', body: form }).then((r) =>
-      handle<ServerBundle>(r),
-    )
+    const bundle = await transcribeWithTransport(upload.blob, upload.filename, opts)
     const nextJob = buildJobFromBundle(bundle, {
       id: rec.job.id,
       filename: rec.job.filename,
@@ -647,6 +733,8 @@ export async function retryJob(id: string): Promise<Job> {
     const nextRec = recordFromBundle(bundle, {
       job: nextJob,
       audio_blob: blob,
+      upload_blob: rec.upload_blob ?? null,
+      upload_name: rec.upload_name ?? null,
       upload_opts: opts,
       upload_config: nextJob.config,
     })
@@ -685,7 +773,7 @@ export async function getScore(id: string): Promise<ScoreResponse> {
 
 export async function getEngravedPages(id: string): Promise<EngravedProof> {
   const rec = await requireRecord(id)
-  return postJson<EngravedProof>('/api/compute/engraved', {
+  return postJson<EngravedProof>(apiUrl('/api/compute/engraved'), {
     score_doc: rec.score_doc,
     job_id: id,
     revision: rec.job.revision,
@@ -696,7 +784,7 @@ export async function getEngravedPages(id: string): Promise<EngravedProof> {
 
 export async function putScore(id: string, doc: ScoreDoc): Promise<ScoreSaveResponse> {
   const rec = await requireRecord(id)
-  const bundle = await postJson<ServerBundle>('/api/compute/save-score', {
+  const bundle = await postJson<ServerBundle>(apiUrl('/api/compute/save-score'), {
     score_doc: doc,
     ...contextForCompute(rec),
   })
@@ -707,7 +795,7 @@ export async function putScore(id: string, doc: ScoreDoc): Promise<ScoreSaveResp
 
 export async function scoreOps(id: string, ops: ScoreOp[]): Promise<ScoreSaveResponse> {
   const rec = await requireRecord(id)
-  const bundle = await postJson<ServerBundle>('/api/compute/ops', {
+  const bundle = await postJson<ServerBundle>(apiUrl('/api/compute/ops'), {
     score_doc: rec.score_doc,
     ops,
     ...contextForCompute(rec),
@@ -729,7 +817,7 @@ export async function reengrave(
     )
   }
   const mergedSettings = { ...rec.job.settings, ...(payload.settings ?? {}) }
-  const bundle = await postJson<ServerBundle>('/api/compute/reengrave', {
+  const bundle = await postJson<ServerBundle>(apiUrl('/api/compute/reengrave'), {
     ...contextForCompute(rec),
     events: payload.events ?? rec.events_doc.events,
     settings: mergedSettings,
@@ -760,7 +848,7 @@ export async function theoryCheck(
   const rec = await requireRecord(id)
   const scoreDoc = opts.score_doc ?? rec.score_doc
   const res = await postJson<TheoryCheckResult & { save_bundle?: ServerBundle | null }>(
-    '/api/compute/theory',
+    apiUrl('/api/compute/theory'),
     {
       score_doc: scoreDoc,
       autofix: Boolean(opts.autofix),
@@ -815,7 +903,7 @@ export async function fetchSargam(
 ): Promise<SargamDoc> {
   const rec = await requireRecord(id)
   const data = await postJson<{ sargam: SargamDoc; text: string }>(
-    '/api/compute/sargam',
+    apiUrl('/api/compute/sargam'),
     { score_map: rec.score_map, sa: opts.sa, thaat: opts.thaat },
     signal,
   )
@@ -913,6 +1001,15 @@ export function sargamTextUrl(_id: string, _opts: { sa: string; thaat: string })
   return '#web-sargam-download'
 }
 
+/** Deliver an export: browser download on web/desktop; Anna conversation file card in the Anna app. */
+async function deliverExport(rec: StoredRecord, blob: Blob, name: string, kind: string): Promise<void> {
+  if (IS_ANNA) {
+    await annaStore.exportViaArtifact(blob, name, blob.type || 'application/octet-stream', kind, String(rec.job.title ?? ''))
+    return
+  }
+  triggerBlobDownload(blob, name)
+}
+
 export async function downloadWebArtifact(
   id: string,
   kind: string,
@@ -929,15 +1026,18 @@ export async function downloadWebArtifact(
   const rec = await requireRecord(id)
   const built = artifactBlobAndName(rec, kind)
   if (!built) throw new Error(`This export (${kind}) is not available for the current score.`)
-  triggerBlobDownload(built.blob, built.name)
+  await deliverExport(rec, built.blob, built.name, kind)
 }
 
 export async function downloadWebPdf(id: string): Promise<void> {
   const rec = await requireRecord(id)
-  const res = await fetch('/api/compute/pdf', {
+  // Like the desktop: an unedited transcription or MIDI import is printed from the
+  // pipeline's own MusicXML; after any edit the document is the source.
+  const pipelineMusicxml = Boolean(rec.pipeline_musicxml) ? rec.musicxml : undefined
+  const res = await fetch(apiUrl('/api/compute/pdf'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ score_doc: rec.score_doc }),
+    body: JSON.stringify({ score_doc: rec.score_doc, ...(pipelineMusicxml ? { musicxml: pipelineMusicxml } : {}) }),
   })
   if (!res.ok) {
     let detail = `PDF export failed (${res.status})`
@@ -950,7 +1050,7 @@ export async function downloadWebPdf(id: string): Promise<void> {
     throw new Error(detail)
   }
   const blob = await res.blob()
-  triggerBlobDownload(blob, 'score.pdf')
+  await deliverExport(rec, blob, 'score.pdf', 'pdf')
 }
 
 export async function downloadWebSargamText(id: string, opts: { sa: string; thaat: string }): Promise<void> {
@@ -958,7 +1058,7 @@ export async function downloadWebSargamText(id: string, opts: { sa: string; thaa
   const key = `${opts.sa}|${opts.thaat}`
   let text = rec.sargam_text_cache?.[key]
   if (!text) {
-    const data = await postJson<{ sargam: SargamDoc; text: string }>('/api/compute/sargam', {
+    const data = await postJson<{ sargam: SargamDoc; text: string }>(apiUrl('/api/compute/sargam'), {
       score_map: rec.score_map,
       sa: opts.sa,
       thaat: opts.thaat,
@@ -966,7 +1066,7 @@ export async function downloadWebSargamText(id: string, opts: { sa: string; thaa
     text = data.text
     await storeRecord({ ...rec, sargam_text_cache: { ...(rec.sargam_text_cache ?? {}), [key]: text } })
   }
-  triggerBlobDownload(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'sargam.txt')
+  await deliverExport(rec, new Blob([text], { type: 'text/plain;charset=utf-8' }), 'sargam.txt', 'sargam_txt')
 }
 
 export function mediaUrl(id: string): string {

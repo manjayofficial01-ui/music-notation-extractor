@@ -78,10 +78,19 @@ def run_pipeline(
     progress_cb: ProgressCallback | None = None,
     cancel_event=None,
     title: str | None = None,
+    transcribe_fn: Callable[[Path, TranscriptionConfig], Any] | None = None,
+    timing_fn: Callable[..., BeatGrid] | None = None,
 ) -> dict[str, Any]:
-    """Run the full pipeline on one media file and write versioned artifacts."""
+    """Run the full pipeline on one media file and write versioned artifacts.
+
+    ``transcribe_fn`` and ``timing_fn`` default to the desktop backends
+    (TensorFlow Basic Pitch / SwiftF0 and librosa timing). The hosted web app
+    passes its ONNX and NumPy ports so the same stages, notation and exports
+    run there; every other step is shared."""
     config = config or TranscriptionConfig()
     settings = settings or ScoreSettings()
+    transcribe = transcribe_fn or transcribe_audio
+    analyze = timing_fn or analyze_timing
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     input_path = Path(input_path)
@@ -129,7 +138,7 @@ def run_pipeline(
             report["acoustic"] = acoustic_profile
             report["warnings"].extend(acoustic_profile.get("warnings") or [])
 
-        transcription = stage("transcribing", lambda: transcribe_audio(analysis_wav, config))
+        transcription = stage("transcribing", lambda: transcribe(analysis_wav, config))
         events = transcription.events
         doc = event_document(events, duration_sec=media_info.duration_sec, config=config, source_file=input_path.name)
         doc["transcription"] = {
@@ -162,7 +171,7 @@ def run_pipeline(
         _emit(progress_cb, "timing", 0.05, "Estimating tempo, beats, meter and key")
         grid = stage(
             "timing",
-            lambda: analyze_timing(
+            lambda: analyze(
                 analysis_wav,
                 duration_sec=media_info.duration_sec,
                 meter_hint=settings.time_signature,

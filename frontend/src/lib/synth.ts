@@ -21,6 +21,7 @@ import {
   type PerformancePlan,
   type PlannedEvent,
 } from './performance'
+import { ASSET_BASE } from './runtime'
 import { getActiveSoundfontBuffer, transferableCopy } from './soundfont'
 import type { Timeline } from '../types'
 
@@ -172,7 +173,7 @@ interface FallbackVoice {
   endAt: number
 }
 
-const WORKLET_URL = '/worklets/score-playback-worklet.js'
+const WORKLET_URL = `${ASSET_BASE}worklets/score-playback-worklet.js`
 const LOOKAHEAD_SEC = 0.36
 const SCHEDULER_INTERVAL_MS = 35
 

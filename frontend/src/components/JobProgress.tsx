@@ -1,4 +1,5 @@
 import type { Job, StageStatus } from '../types'
+import { APP_ICON_SRC } from '../lib/runtime'
 import Icon from './Icon'
 
 interface Props {
@@ -26,7 +27,7 @@ export default function JobProgress({ job, onCancel, onRetry, onBack }: Props) {
             <Icon name="arrow-left" />
           </button>
           <button type="button" className="brand brand-on-dark" onClick={onBack} aria-label="music-notation-extractor home">
-            <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" width={28} height={28} />
+            <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
             <span className="brand-word">music-notation-extractor</span>
           </button>
         </div>

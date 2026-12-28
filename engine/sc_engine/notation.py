@@ -556,7 +556,38 @@ def _spell_unit_events(
     return out
 
 
-def build_score(
+# ---------------------------------------------------------------------------
+# Pure score-map build (shared by the music21 score and the hosted serverless pipeline)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class ScoreMapBuild:
+    """Everything ``build_score`` computes before any music21 object exists.
+
+    ``score_map`` is the traceable notation layer (measures, written notes, ties,
+    chord symbols, removed events, invariants). The hosted web pipeline uses this
+    stage directly so quantization, rests, voices and spelling are the exact same
+    code as the desktop/server pipeline.
+    """
+
+    score_map: dict[str, Any]
+    content: dict[tuple[str, int, int], list[_Piece]]
+    spans: list[MeasureSpan]
+    hand_voice_counts: dict[str, int]
+    written_notes: list[dict]
+    kept: list[NoteEvent]
+    removed: list[dict]
+    chord_symbols: list[dict[str, Any]]
+    beat_map: BeatMap
+    key_name: str
+    bpm: float
+    title: str
+    warnings: list[str] = field(default_factory=list)
+    invariants: dict[str, Any] = field(default_factory=dict)
+
+
+def build_score_map(
     events: list[NoteEvent],
     beat_grid: BeatGrid,
     settings: ScoreSettings | None = None,
@@ -565,16 +596,13 @@ def build_score(
     title: str | None = None,
     pitch_spellings: dict[str, str] | None = None,
     score_start_q: float | None = None,
-) -> ScoreBuildResult:
-    """Convert note events into a grand-staff score with traceable notes."""
-    from music21 import (
-        stream as m21stream, note as m21note, chord as m21chord, clef as m21clef,
-        key as m21key, meter as m21meter, tie as m21tie, layout as m21layout,
-        tempo as m21tempo, metadata as m21metadata, dynamics as m21dynamics,
-        harmony as m21harmony,
-    )
-    from music21.stream.makeNotation import makeTupletBrackets as _make_tuplet_brackets
+) -> ScoreMapBuild:
+    """Quantize note events into measures, voices, rests and spelled written notes.
 
+    This is the model-free half of ``build_score``; the result is serialized to
+    MusicXML/MIDI either by music21 (``build_score``) or by the score document
+    model (``sc_engine.score_ops.doc_from_score_map``).
+    """
     settings = settings or ScoreSettings()
     warnings: list[str] = []
 
@@ -623,7 +651,6 @@ def build_score(
             q_off = round(q_on + q_step, 6)
         qevents.append(_QEvent(event=ev, q_on=q_on, q_off=q_off))
 
-    pieces: list[_Piece] = []
     spans: list[MeasureSpan] = []
     content: dict[tuple[str, int, int], list[_Piece]] = {}
     chord_symbols: list[dict[str, Any]] = []
@@ -738,18 +765,6 @@ def build_score(
                     if gap > EPS and not _absorb_small_gap(full, gap, q_step, settings, span):
                         full.extend(_rest_pieces(hand, v_idx, span, cursor, gap, settings))
                     content[key] = full
-        pieces = [p for key in sorted(content.keys()) for p in content[key]]
-
-    # ---- Build music21 objects ------------------------------------------------
-    score = m21stream.Score()
-    md = m21metadata.Metadata()
-    md.title = title or settings.title or "Transcription"
-    md.composer = "Transcribed by ScoreScribe (audio analysis)"
-    score.metadata = md
-
-    rh = m21stream.PartStaff(id="RH")
-    lh = m21stream.PartStaff(id="LH")
-    sig = key_signature_count(key_name)
 
     if not spans:
         # Empty result: one full-measure rest in both staves.
@@ -764,9 +779,114 @@ def build_score(
         hand_voice_counts = {"RH": 1, "LH": 1}
         beat_map = BeatMap([], bpm=bpm, origin=settings.beat_origin or 0.0, constant=True)
 
+    # Written notes, in staff -> measure -> voice -> piece -> pitch order (stable ids).
     written_notes: list[dict] = []
     wn_counter = 0
-    chord_by_measure = {int(c["measure"]): c for c in chord_symbols}
+    for hand, part in (("RH", None), ("LH", None)):
+        for span in spans:
+            for v_idx in range(1, hand_voice_counts[hand] + 1):
+                voice_pieces = sorted(content.get((hand, span.index, v_idx), []), key=lambda p: p.offset_q)
+                for p in voice_pieces:
+                    if p.is_rest:
+                        continue
+                    for p_idx, (midi, sp) in enumerate(p.pitches):
+                        wn_counter += 1
+                        written_notes.append({
+                            "id": f"wn-{wn_counter:04d}",
+                            "measure": span.number,
+                            "staff": hand,
+                            "voice": v_idx,
+                            "pitch": midi,
+                            "spelled": sp,
+                            "q_on": round(span.start_q + p.offset_q, 4),
+                            "q_len": round(p.dur_q, 4),
+                            "offset_in_measure_q": round(p.offset_q, 4),
+                            "source_event_id": p.source_event_ids[p_idx] if p_idx < len(p.source_event_ids) else None,
+                            "tie": p.tie_role,
+                            "edited": bool(p.edited),
+                        })
+
+    # ---- Invariants ------------------------------------------------------------
+    invariants = _check_invariants(content, spans, hand_voice_counts, written_notes, kept, removed)
+    if invariants["violations"]:
+        warnings.append(f"Notation invariant violation(s): {len(invariants['violations'])}")
+
+    score_map = {
+        "kind": "score_map",
+        "schema_version": "1.0.0",
+        "title": title or settings.title or "Transcription",
+        "bpm": round(bpm, 2),
+        "meter": base_meter,
+        "key": key_name,
+        "key_signature_sharps": key_signature_count(key_name),
+        "key_confidence": beat_grid.key_confidence,
+        "key_ambiguous": bool(beat_grid.key_ambiguous) if settings.key is None else False,
+        "meter_confidence": beat_grid.meter_confidence,
+        "meter_ambiguous": bool(beat_grid.meter_ambiguous) if settings.time_signature is None else False,
+        "grid": settings.grid,
+        "triplets": settings.triplets,
+        "settings": settings.to_dict(),
+        "measures": [s.to_dict(beat_map) for s in spans],
+        "written_notes": written_notes,
+        "chord_symbols": chord_symbols,
+        "removed_events": removed,
+        "kept_event_ids": [e.id for e in kept],
+        "warnings": warnings,
+        "note": "Performance timing (note_events.json) and notated timing are separate layers. "
+                "Each written note maps to a source_event_id, or is marked edited.",
+        "invariants": invariants,
+    }
+    return ScoreMapBuild(
+        score_map=score_map, content=content, spans=spans, hand_voice_counts=hand_voice_counts,
+        written_notes=written_notes, kept=kept, removed=removed, chord_symbols=chord_symbols,
+        beat_map=beat_map, key_name=key_name, bpm=bpm,
+        title=title or settings.title or "Transcription",
+        warnings=warnings, invariants=invariants,
+    )
+
+
+def build_score(
+    events: list[NoteEvent],
+    beat_grid: BeatGrid,
+    settings: ScoreSettings | None = None,
+    *,
+    duration_sec: float | None = None,
+    title: str | None = None,
+    pitch_spellings: dict[str, str] | None = None,
+    score_start_q: float | None = None,
+) -> ScoreBuildResult:
+    """Convert note events into a grand-staff score with traceable notes."""
+    from music21 import (
+        stream as m21stream, note as m21note, chord as m21chord, clef as m21clef,
+        key as m21key, meter as m21meter, tie as m21tie, layout as m21layout,
+        tempo as m21tempo, metadata as m21metadata, dynamics as m21dynamics,
+        harmony as m21harmony,
+    )
+    from music21.stream.makeNotation import makeTupletBrackets as _make_tuplet_brackets
+
+    built = build_score_map(
+        events, beat_grid, settings,
+        duration_sec=duration_sec, title=title,
+        pitch_spellings=pitch_spellings, score_start_q=score_start_q,
+    )
+    settings = settings or ScoreSettings()
+    content, spans = built.content, built.spans
+    hand_voice_counts, kept, written_notes = built.hand_voice_counts, built.kept, built.written_notes
+    warnings, bpm, key_name = built.warnings, built.bpm, built.key_name
+    warnings = built.warnings  # shared list: chord-symbol failures appended below reach score_map
+
+    # ---- Build music21 objects ------------------------------------------------
+    score = m21stream.Score()
+    md = m21metadata.Metadata()
+    md.title = built.title
+    md.composer = "Transcribed by ScoreScribe (audio analysis)"
+    score.metadata = md
+
+    rh = m21stream.PartStaff(id="RH")
+    lh = m21stream.PartStaff(id="LH")
+    sig = key_signature_count(key_name)
+
+    chord_by_measure = {int(c["measure"]): c for c in built.chord_symbols}
 
     has_pickup = spans[0].is_pickup
     for hand, part in (("RH", rh), ("LH", lh)):
@@ -825,22 +945,6 @@ def build_score(
                         if mark and mark != last_dyn:
                             m.insert(float(p.offset_q), m21dynamics.Dynamic(mark))
                             last_dyn = mark
-                    for p_idx, (midi, sp) in enumerate(p.pitches):
-                        wn_counter += 1
-                        written_notes.append({
-                            "id": f"wn-{wn_counter:04d}",
-                            "measure": span.number,
-                            "staff": hand,
-                            "voice": v_idx,
-                            "pitch": midi,
-                            "spelled": sp,
-                            "q_on": round(span.start_q + p.offset_q, 4),
-                            "q_len": round(p.dur_q, 4),
-                            "offset_in_measure_q": round(p.offset_q, 4),
-                            "source_event_id": p.source_event_ids[p_idx] if p_idx < len(p.source_event_ids) else None,
-                            "tie": p.tie_role,
-                            "edited": bool(p.edited),
-                        })
                 m.insert(0, vstream)
             for vstream in list(m.getElementsByClass(m21stream.Voice)):
                 try:
@@ -862,37 +966,7 @@ def build_score(
     score.insert(0, rh)
     score.insert(0, lh)
 
-    # ---- Invariants ------------------------------------------------------------
-    invariants = _check_invariants(content, spans, hand_voice_counts, written_notes, kept, removed)
-    if invariants["violations"]:
-        warnings.append(f"Notation invariant violation(s): {len(invariants['violations'])}")
-
-    score_map = {
-        "kind": "score_map",
-        "schema_version": "1.0.0",
-        "title": md.title,
-        "bpm": round(bpm, 2),
-        "meter": base_meter,
-        "key": key_name,
-        "key_signature_sharps": sig,
-        "key_confidence": beat_grid.key_confidence,
-        "key_ambiguous": bool(beat_grid.key_ambiguous) if settings.key is None else False,
-        "meter_confidence": beat_grid.meter_confidence,
-        "meter_ambiguous": bool(beat_grid.meter_ambiguous) if settings.time_signature is None else False,
-        "grid": settings.grid,
-        "triplets": settings.triplets,
-        "settings": settings.to_dict(),
-        "measures": [s.to_dict(beat_map) for s in spans],
-        "written_notes": written_notes,
-        "chord_symbols": chord_symbols,
-        "removed_events": removed,
-        "kept_event_ids": [e.id for e in kept],
-        "warnings": warnings,
-        "note": "Performance timing (note_events.json) and notated timing are separate layers. "
-                "Each written note maps to a source_event_id, or is marked edited.",
-        "invariants": invariants,
-    }
-    return ScoreBuildResult(score=score, score_map=score_map, warnings=warnings, removed_events=removed, invariants=invariants)
+    return ScoreBuildResult(score=score, score_map=built.score_map, warnings=warnings, removed_events=built.removed, invariants=built.invariants)
 
 
 def _dynamic_mark(velocity: int | None) -> str | None:

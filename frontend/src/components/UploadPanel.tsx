@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { formatBytes } from '../lib/pitch'
-import { IS_WEB_SERVERLESS } from '../lib/runtime'
+import { IS_ANNA, IS_WEB_SERVERLESS } from '../lib/runtime'
+import { WEB_MAX_AUDIO_SECONDS, WEB_MAX_SOURCE_BYTES, WEB_MAX_UPLOAD_BYTES } from '../lib/webAudioPrepare'
 import type { Health } from '../types'
 import Icon from './Icon'
 
@@ -13,6 +14,8 @@ export interface UploadHints {
 interface Props {
   health: Health | null
   busy: boolean
+  /** Optional status text while a recording is being converted or analysed. */
+  busyLabel?: string
   onUpload: (file: File, mode: string, hints: UploadHints) => Promise<void>
   onImport: (file: File) => Promise<void>
 }
@@ -21,7 +24,7 @@ const DEFAULT_EXTENSIONS = ['wav', 'mp3', 'flac', 'm4a', 'ogg', 'mp4', 'mov', 'm
 const HINT_ORDER = ['wav', 'mp3', 'flac', 'm4a', 'ogg']
 
 export default function UploadPanel(props: Props) {
-  const { health, busy } = props
+  const { health, busy, busyLabel } = props
   const [file, setFile] = useState<File | null>(null)
   const [mode, setMode] = useState('solo_piano')
   const [keyHint, setKeyHint] = useState('')
@@ -35,6 +38,10 @@ export default function UploadPanel(props: Props) {
   const extensions = health?.supported_extensions ?? DEFAULT_EXTENSIONS
   const maxMb = health?.max_upload_mb ?? 500
   const hintExtensions = HINT_ORDER.filter((ext) => extensions.includes(ext))
+  // Hosted: larger files are converted in the browser before upload, so only the
+  // source-file ceiling applies here; the desktop app takes files up to 500 MB.
+  const maxSourceBytes = IS_WEB_SERVERLESS ? Math.max(WEB_MAX_SOURCE_BYTES, maxMb * 1024 * 1024) : maxMb * 1024 * 1024
+  const hasVideoInput = extensions.some((e) => ['mp4', 'mov', 'mkv', 'webm'].includes(e))
 
   const pick = (next: File | null) => {
     if (!next) return
@@ -47,8 +54,12 @@ export default function UploadPanel(props: Props) {
       setError('That file is empty.')
       return
     }
-    if (next.size > maxMb * 1024 * 1024) {
-      setError(`That file is larger than ${maxMb} MB.`)
+    if (next.size > maxSourceBytes) {
+      setError(
+        IS_WEB_SERVERLESS
+          ? `"${next.name}" is too large to convert in this browser. Trim the clip or use the desktop app for files up to 500 MB.`
+          : `That file is larger than ${maxMb} MB.`,
+      )
       return
     }
     setError(null)
@@ -96,7 +107,7 @@ export default function UploadPanel(props: Props) {
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        aria-label={IS_WEB_SERVERLESS ? 'Choose an audio file' : 'Choose an audio or video file'}
+        aria-label={IS_WEB_SERVERLESS && !hasVideoInput ? 'Choose an audio file' : 'Choose an audio or video file'}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
@@ -126,9 +137,7 @@ export default function UploadPanel(props: Props) {
             </span>
             <strong>Drop a piano or melody recording here</strong>
             <span className="dropzone-sub">
-              {IS_WEB_SERVERLESS
-                ? 'or click to choose a WAV, MP3, FLAC or OGG audio file'
-                : 'or click to choose an audio or video file'}
+              {IS_WEB_SERVERLESS && !hasVideoInput ? 'or click to choose a WAV, MP3, FLAC or OGG audio file' : 'or click to choose an audio or video file'}
             </span>
           </>
         )}
@@ -146,7 +155,7 @@ export default function UploadPanel(props: Props) {
           </select>
         </label>
         <button type="button" className="btn btn-primary upload-submit" onClick={() => void submit()} disabled={!file || busy}>
-          {busy ? 'Analyzing…' : 'Analyze recording'}
+          {busy ? busyLabel || 'Analyzing…' : 'Analyze recording'}
         </button>
       </div>
 
@@ -226,22 +235,39 @@ export default function UploadPanel(props: Props) {
       )}
       {IS_WEB_SERVERLESS ? (
         <>
-          <p className="upload-hint">
-            {hintExtensions.map((e) => e.toUpperCase()).join(', ')} · up to {maxMb} MB per clip (hosted upload limit) · clips up to
-            3 minutes. Recordings are sent to the serverless backend only to transcribe them; your scores and recordings stay in
-            this browser.
-          </p>
-          <p className="upload-hint">
-            Need video input, 500 MB files, stem separation, or 100% offline analysis?{' '}
-            <a
-              href="https://github.com/manjayofficial01-ui/music-notation-extractor/releases/latest"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Download the desktop app
-            </a>
-            .
-          </p>
+          {IS_ANNA ? (
+            <p className="upload-hint">
+              {hintExtensions.map((e) => e.toUpperCase()).join(', ')}
+              {hasVideoInput ? ' or video' : ''} · no upload size limit — recordings of any length up to the 10-minute
+              analysis window are sent at full quality through Anna storage (never re-encoded) and decoded on the server
+              with the same engine as the desktop app. Your scores are saved to your Anna library.
+            </p>
+          ) : (
+            <p className="upload-hint">
+              {hintExtensions.map((e) => e.toUpperCase()).join(', ')}
+              {hasVideoInput ? ' or video' : ''} · clips up to {Math.round(WEB_MAX_AUDIO_SECONDS / 60)} minutes. Files over{' '}
+              {(WEB_MAX_UPLOAD_BYTES / 1048576).toFixed(0)} MB are converted to mono in this browser before upload (hosted upload limit);
+              everything else is decoded on the server with the same engine as the desktop app. Recordings are sent to the{' '}
+              serverless backend only to transcribe them; your scores and recordings stay in this browser.
+            </p>
+          )}
+          {IS_ANNA ? (
+            <p className="upload-hint">
+              Need stem separation or hour-long, fully offline analysis? Use the desktop app (GitHub: manjayofficial01-ui/music-notation-extractor).
+            </p>
+          ) : (
+            <p className="upload-hint">
+              Need stem separation, longer or offline recordings?{' '}
+              <a
+                href="https://github.com/manjayofficial01-ui/music-notation-extractor/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download the desktop app
+              </a>
+              .
+            </p>
+          )}
         </>
       ) : (
         <p className="upload-hint">

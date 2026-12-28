@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>music-notation-extractor</title>
+  <defs>
+    <linearGradient id="tile" x1="0.08" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#237368"/>
+      <stop offset="0.52" stop-color="#15584f"/>
+      <stop offset="1" stop-color="#0a3631"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.25" cy="0.12" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6b083"/>
+      <stop offset="0.55" stop-color="#ea8f5d"/>
+      <stop offset="1" stop-color="#d87745"/>
+    </linearGradient>
+    <linearGradient id="note" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#fffefb"/>
+      <stop offset="1" stop-color="#f5efe2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" fill="url(#tile)"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#sheen)"/>
+  <rect x="26" y="26" width="972" height="972" rx="204" fill="none" stroke="#fffdf8" stroke-opacity="0.16" stroke-width="10"/>
+
+  <g stroke="#fffdf8" stroke-opacity="0.34" stroke-width="14" stroke-linecap="round">
+    <line x1="158" y1="400" x2="866" y2="400"/>
+    <line x1="158" y1="468" x2="866" y2="468"/>
+    <line x1="158" y1="536" x2="866" y2="536"/>
+    <line x1="158" y1="604" x2="866" y2="604"/>
+    <line x1="158" y1="672" x2="866" y2="672"/>
+  </g>
+
+  <path d="M 548 246 C 624 286, 746 360, 742 522 C 740 574, 714 616, 672 642 C 690 574, 676 502, 634 454 C 606 424, 574 398, 534 376 Z" fill="url(#flag)"/>
+  <rect x="512" y="252" width="46" height="374" rx="23" fill="url(#note)"/>
+  <ellipse cx="442" cy="622" rx="126" ry="94" transform="rotate(-22 442 622)" fill="url(#note)"/>
+</svg>

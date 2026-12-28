@@ -1,17 +1,34 @@
 # Dependencies for Vercel serverless Python function (app.py) ONLY.
 # Desktop / local development dependencies remain in engine/pyproject.toml and backend requirements.
-# Deliberately excludes basic-pitch (pulls TensorFlow), librosa (pulls numba/llvmlite),
-# music21 (pulls matplotlib), imageio-ffmpeg (172 MB binary) to stay well under Vercel's 500 MB bundle cap.
+# Deliberately excludes basic-pitch (pulls TensorFlow; the same weights run through onnxruntime) and
+# librosa (pulls numba/llvmlite/scikit-learn and JIT-compiles on every cold start; web_backend/librosa_port.py
+# is a verified bit-identical NumPy port of the timing routines the pipeline needs). music21 is imported
+# lazily by the shared engine (score notation and MIDI / MusicXML import), so a cold start only pays for
+# it on the first transcription or import. Vercel bundles every installed file under a 500 MB limit, so
+# scripts/prune_hosted_site.py runs in the build (vercel.json buildCommand) and deletes what no hosted code
+# path imports: music21's corpus, its plotting stack and the scipy/numpy test suites.
 fastapi>=0.115.0,<1.0.0
 python-multipart>=0.0.9
-numpy>=1.26.0,<3.0.0
-scipy>=1.11.0,<2.0.0
-onnxruntime>=1.19.0,<2.0.0
-soundfile>=0.12.1,<1.0.0
-soxr>=0.3.7,<1.0.0
+# Pinned to the versions installed in .venv, the environment the desktop engine is verified in, because
+# each changes what the app writes: left unpinned, the first hosted build resolved verovio 6.5.0 against
+# the desktop's 6.4.1 and engraved different glyph outlines and note positions. Every pin has a wheel for
+# Linux x86_64 / Python 3.12, so the Vercel build never compiles one. To upgrade, upgrade the package in
+# .venv, re-run the engine, backend and parity suites, and copy the version here.
+numpy==2.2.6
+scipy==1.18.1
+onnxruntime==1.32.0
+soundfile==0.14.0
+soxr==1.2.0
 swift-f0==0.3.0
-verovio>=5.0.0
-reportlab>=4.0.0
-svglib>=1.5.1
-pretty_midi>=0.2.10,<1.0.0
-mido>=1.3.0,<2.0.0
+verovio==6.4.1
+reportlab==5.1.3
+svglib==2.6.0
+# MIDI writers the desktop pipeline runs (sc_engine.export.write_performance_midi, score_doc.write_score_doc_midi).
+pretty_midi==0.2.11.post0
+mido==1.3.3
+# FFmpeg 7.0.2: the Linux wheel is FULLY statically linked (no shared libraries, ~80 MB), so it runs on
+# the serverless runtime as-is. The desktop's Windows wheel (0.8.2) carries FFmpeg 9.0.2; the Linux wheel
+# of that version is 173 MB and would push the function over the 500 MB limit.
+imageio-ffmpeg==0.7.0
+# Score import and notation; music21 parses differently between releases.
+music21==10.5.2

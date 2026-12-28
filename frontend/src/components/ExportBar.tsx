@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { artifactUrl, sargamTextUrl } from '../api'
 import { downloadWebArtifact } from '../webApi'
-import { IS_WEB_SERVERLESS } from '../lib/runtime'
+import { IS_ANNA, IS_WEB_SERVERLESS } from '../lib/runtime'
 import { getCurrentSynthSettings, timelineToSynthNotes } from '../lib/synth'
 import type { Job, Timeline } from '../types'
 import Icon from './Icon'
@@ -154,6 +154,9 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
           )
         })}
 
+        {/* Natural audio (WAV) is a browser download; the Anna bundle delivers
+            exports as file cards in the conversation instead. */}
+        {!IS_ANNA && (
         <div className="export-row export-wav-card">
           <span className="export-row-main">
             <strong>Natural audio (WAV)</strong>
@@ -192,7 +195,14 @@ export default function ExportBar({ job, sa, thaat, timeline, scoreTitle }: Prop
             </p>
           )}
         </div>
+        )}
       </div>
+
+      {IS_ANNA && (
+        <p className="export-wav-status" role="status">
+          Exports are delivered as file cards in your Anna conversation.
+        </p>
+      )}
 
       {downloadError && (
         <p className="export-wav-status is-error" role="alert">

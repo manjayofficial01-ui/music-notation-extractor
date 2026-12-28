@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  // Anna bundle: relative base (served from /anna-apps/{slug}/{version}/).
+  ...(mode === 'anna' ? { base: './' } : {}),
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -17,7 +19,9 @@ export default defineConfig(({ mode }) => ({
   build: {
     // Web serverless build outputs to root dist/, which is bundled into the
     // Python serverless function and served by FastAPI (app.py) with SPA fallback.
-    outDir: mode === 'web' ? '../dist' : 'dist',
+    // Anna build outputs to root anna-dist/, which scripts/build-anna-bundle.mjs
+    // curates into the Anna OS bundle.
+    outDir: mode === 'web' ? '../dist' : mode === 'anna' ? '../anna-dist' : 'dist',
     emptyOutDir: true,
     sourcemap: false,
   },

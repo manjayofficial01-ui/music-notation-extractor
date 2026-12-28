@@ -36,7 +36,8 @@ def _count_written_notes(doc: dict[str, Any]) -> int:
     return total
 
 
-def _structured_warnings(report: dict[str, Any]) -> list[dict[str, Any]]:
+def structured_warnings(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Structured, measure-indexed warnings for the editable score (same as the local JobManager)."""
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     measure_re = re.compile(r"measure\s*#?\s*(\d+)", re.IGNORECASE)
@@ -53,6 +54,10 @@ def _structured_warnings(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "kind": kind,
             })
     return out
+
+
+# Backwards-compatible private alias.
+_structured_warnings = structured_warnings
 
 
 def _beat_grid_from_timeline(clean: dict[str, Any], timeline: dict[str, Any]) -> BeatGrid:
@@ -86,7 +91,7 @@ def _beat_grid_from_timeline(clean: dict[str, Any], timeline: dict[str, Any]) ->
 
 def _b64_midi_score(doc: dict[str, Any]) -> tuple[str | None, str | None]:
     try:
-        with tempfile.TemporaryDirectory(prefix="mne-score-mid-") as td:
+        with tempfile.TemporaryDirectory(prefix="mne-score-mid-", ignore_cleanup_errors=True) as td:
             p = Path(td) / "score.mid"
             write_score_doc_midi(doc, p)
             return base64.b64encode(p.read_bytes()).decode("ascii"), None
@@ -96,7 +101,7 @@ def _b64_midi_score(doc: dict[str, Any]) -> tuple[str | None, str | None]:
 
 def _b64_performance_midi(events: list[NoteEvent], bpm: float, pedal_events: list[dict[str, Any]] | None) -> tuple[str | None, str | None]:
     try:
-        with tempfile.TemporaryDirectory(prefix="mne-perf-mid-") as td:
+        with tempfile.TemporaryDirectory(prefix="mne-perf-mid-", ignore_cleanup_errors=True) as td:
             p = Path(td) / "performance.mid"
             write_performance_midi(events, p, bpm=bpm or 120.0, pedal_events=pedal_events or None)
             return base64.b64encode(p.read_bytes()).decode("ascii"), None
@@ -106,7 +111,7 @@ def _b64_performance_midi(events: list[NoteEvent], bpm: float, pedal_events: lis
 
 def _b64_timing_csv(grid: BeatGrid) -> str | None:
     try:
-        with tempfile.TemporaryDirectory(prefix="mne-timing-csv-") as td:
+        with tempfile.TemporaryDirectory(prefix="mne-timing-csv-", ignore_cleanup_errors=True) as td:
             p = Path(td) / "timing.csv"
             write_timing_csv(grid, p)
             return p.read_text(encoding="utf-8")
@@ -130,11 +135,25 @@ def assemble_bundle(
     template_id: str | None = None,
     import_warnings: list[str] | None = None,
     extra_warnings: list[str] | None = None,
+    performance_midi_bpm: float | None = None,
+    files: dict[str, str | None] | None = None,
 ) -> dict[str, Any]:
+    """Assemble the score bundle for a document.
+
+    ``performance_midi_bpm`` sets the tempo of a transcription's Performance MIDI;
+    the local pipeline writes it at a fixed 120 BPM (the default keeps the score
+    tempo, which is what an edited import uses).
+
+    ``files`` holds the artifacts the desktop pipeline or importer just wrote
+    (``musicxml`` text, ``score_midi_b64``, ``performance_midi_b64``,
+    ``timing_csv``). When given they are returned untouched, so the hosted sheet
+    and downloads are the desktop's own files rather than a re-serialization
+    from the document; the bundle then reports ``musicxml_source: "pipeline"``."""
+    files = files or {}
     clean = normalize_score_doc(doc)
     validate_score_doc(clean)
 
-    xml_text = doc_to_musicxml(clean)
+    xml_text = files.get("musicxml") or doc_to_musicxml(clean)
     score_map = score_map_from_doc(clean, previous_map)
     timeline = build_timeline(clean)
     style = engraving_style_from_doc(clean)
@@ -142,8 +161,11 @@ def assemble_bundle(
     theory = check_score_theory(clean)
 
     grid = beat_grid or _beat_grid_from_timeline(clean, timeline)
-    timing_csv = _b64_timing_csv(grid)
-    score_mid_b64, score_mid_err = _b64_midi_score(clean)
+    timing_csv = files["timing_csv"] if files.get("timing_csv") is not None else _b64_timing_csv(grid)
+    if files.get("score_midi_b64") is not None:
+        score_mid_b64, score_mid_err = files["score_midi_b64"], None
+    else:
+        score_mid_b64, score_mid_err = _b64_midi_score(clean)
 
     if events is None and events_doc and isinstance(events_doc.get("events"), list):
         parsed_events: list[NoteEvent] = []
@@ -173,13 +195,16 @@ def assemble_bundle(
     perf_mid_b64: str | None = None
     perf_err: str | None = None
     has_perf_source = source_kind == "detected" or bool(events)
-    if source_kind == "import" and events_doc.get("events"):
+    if files.get("performance_midi_b64") is not None:
+        perf_mid_b64, perf_err = files["performance_midi_b64"], None
+    elif source_kind == "import" and events_doc.get("events"):
         # Imports synthesize performance MIDI from written notes unless uploaded MIDI.
         perf_events = events_from_doc(clean, source="import")
         ev_objs = [NoteEvent.from_dict(d) for d in perf_events]
         perf_mid_b64, perf_err = _b64_performance_midi(ev_objs, float(clean["tempo"]), None)
     elif has_perf_source and events:
-        perf_mid_b64, perf_err = _b64_performance_midi(events, float(clean["tempo"]), pedal_events)
+        perf_bpm = float(performance_midi_bpm) if performance_midi_bpm is not None else float(clean["tempo"])
+        perf_mid_b64, perf_err = _b64_performance_midi(events, perf_bpm, pedal_events)
     elif previous_report and (previous_report.get("exports") or {}).get("performance_midi", {}).get("ok"):
         # Caller may preserve an existing performance MIDI blob; signal ok.
         perf_mid_b64 = "__KEEP_PREVIOUS__"
@@ -301,4 +326,6 @@ def assemble_bundle(
         "timing_csv": timing_csv,
         "score_midi_b64": score_mid_b64,
         "performance_midi_b64": perf_mid_b64,
+        # "pipeline" when the MusicXML is the desktop's own file (see ``files``).
+        "musicxml_source": "pipeline" if files.get("musicxml") else "doc",
     }

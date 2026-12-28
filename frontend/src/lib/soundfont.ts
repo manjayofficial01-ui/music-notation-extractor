@@ -3,6 +3,8 @@
  *
  * - Fetches the bundled GeneralUser GS soundfont from `/soundfonts/GeneralUser-GS.sf2`
  *   with byte-level progress reporting (so the 32 MB first load is transparent).
+ *   In the Anna bundle the 32 MB file is split into small `.partN` chunks to stay
+ *   under the per-file bundle cap, then reassembled in memory before parsing.
  * - Caches the ArrayBuffer once per session and shares it between live players,
  *   audition previews and offline WAV export (each worklet gets a copied slice
  *   transferred via postMessage so the shared cache is never detached).
@@ -11,8 +13,16 @@
  *   control over samples for commercial releases).
  */
 
-export const DEFAULT_SOUNDFONT_URL = '/soundfonts/GeneralUser-GS.sf2'
+import { ASSET_BASE, DEFAULT_SOUNDFONT_CHUNKS } from './runtime'
+
+export const DEFAULT_SOUNDFONT_URL = `${ASSET_BASE}soundfonts/GeneralUser-GS.sf2`
 export const DEFAULT_SOUNDFONT_NAME = 'GeneralUser GS'
+
+export function defaultSoundfontUrls(): string[] {
+  return DEFAULT_SOUNDFONT_CHUNKS > 0
+    ? Array.from({ length: DEFAULT_SOUNDFONT_CHUNKS }, (_, i) => `${ASSET_BASE}soundfonts/GeneralUser-GS.sf2.part${i}`)
+    : [DEFAULT_SOUNDFONT_URL]
+}
 
 export interface SoundfontState {
   status: 'idle' | 'loading' | 'ready' | 'error'
@@ -97,9 +107,34 @@ function fetchBufferWithProgress(url: string): Promise<ArrayBuffer> {
   })
 }
 
+async function fetchChunkedSoundfont(urls: string[]): Promise<ArrayBuffer> {
+  const parts: Uint8Array[] = []
+  let received = 0
+  for (let i = 0; i < urls.length; i++) {
+    const resp = await fetch(urls[i], { cache: 'force-cache' })
+    if (!resp.ok) throw new Error(`Could not load SoundFont part ${i + 1}/${urls.length} (${resp.status} ${resp.statusText})`)
+    const part = new Uint8Array(await resp.arrayBuffer())
+    parts.push(part)
+    received += part.byteLength
+    emit({ progress: Math.min(0.95, (i + 1) / urls.length), bytes: received })
+  }
+  const out = new Uint8Array(received)
+  let offset = 0
+  for (const part of parts) {
+    out.set(part, offset)
+    offset += part.byteLength
+  }
+  emit({ progress: 1, bytes: received })
+  return out.buffer
+}
+
 export function ensureDefaultSoundfont(): Promise<ArrayBuffer> {
   if (!defaultBufferPromise) {
-    defaultBufferPromise = fetchBufferWithProgress(DEFAULT_SOUNDFONT_URL).catch((err: Error) => {
+    const urls = defaultSoundfontUrls()
+    defaultBufferPromise = (urls.length === 1
+      ? fetchBufferWithProgress(urls[0])
+      : fetchChunkedSoundfont(urls)
+    ).catch((err: Error) => {
       defaultBufferPromise = null
       throw err
     })

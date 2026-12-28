@@ -16,7 +16,8 @@ import {
   retryJob,
 } from './api'
 import Icon from './components/Icon'
-import { IS_WEB_SERVERLESS } from './lib/runtime'
+import { APP_ICON_SRC, IS_ANNA, IS_WEB_SERVERLESS } from './lib/runtime'
+import { STORAGE_STATUS_EN, type AnnaStorageStatus } from './lib/annaHost'
 import JobProgress from './components/JobProgress'
 import JobsList from './components/JobsList'
 import TemplateGallery from './components/TemplateGallery'
@@ -36,7 +37,25 @@ export default function App() {
   const [scoreResp, setScoreResp] = useState<ScoreResponse | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null)
   const loadedKeyRef = useRef<string | null>(null)
+  // Anna: truthful save-status reporting for the durable APS library.
+  const [annaSaveStatus, setAnnaSaveStatus] = useState<AnnaStorageStatus | null>(null)
+  const annaStatusTimer = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!IS_ANNA) return
+    const onStorage = (e: Event) => {
+      const status = (e as CustomEvent<{ status?: AnnaStorageStatus }>).detail?.status
+      if (!status) return
+      setAnnaSaveStatus(status)
+      if (annaStatusTimer.current) window.clearTimeout(annaStatusTimer.current)
+      // Durable confirmations auto-clear; problems stay visible.
+      if (status === 'durable') annaStatusTimer.current = window.setTimeout(() => setAnnaSaveStatus(null), 4000)
+    }
+    window.addEventListener('anna:storage', onStorage)
+    return () => window.removeEventListener('anna:storage', onStorage)
+  }, [])
 
   const refreshJobs = useCallback(async () => {
     try {
@@ -139,15 +158,20 @@ export default function App() {
 
   const handleUpload = async (file: File, mode: string, hints: UploadHints) => {
     setUploading(true)
+    setUploadStatus(null)
     setNotice(null)
     try {
-      const created = await createJob(file, {
-        mode,
-        backend: mode === 'indian_melody' ? 'swift_f0' : 'basic_pitch',
-        key: hints.key,
-        timeSignature: hints.timeSignature,
-        refineOffsets: hints.refineOffsets,
-      })
+      const created = await createJob(
+        file,
+        {
+          mode,
+          backend: mode === 'indian_melody' ? 'swift_f0' : 'basic_pitch',
+          key: hints.key,
+          timeSignature: hints.timeSignature,
+          refineOffsets: hints.refineOffsets,
+        },
+        setUploadStatus,
+      )
       await refreshJobs()
       setSelectedId(created.id)
       setJob(created)
@@ -262,6 +286,11 @@ export default function App() {
 
   return (
     <div className="app">
+      {IS_ANNA && annaSaveStatus && (
+        <div className={`toast anna-save-toast${annaSaveStatus === 'failed' || annaSaveStatus === 'session' ? ' toast-error' : ''}`} role="status">
+          <span>{STORAGE_STATUS_EN[annaSaveStatus]}</span>
+        </div>
+      )}
       {notice && (
         <div className="toast toast-error" role="alert">
           <span>{notice}</span>
@@ -275,7 +304,7 @@ export default function App() {
         <div className="home-view">
           <header className="topbar">
             <button type="button" className="brand brand-on-dark" onClick={() => void refreshJobs()} aria-label="music-notation-extractor home">
-              <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" width={28} height={28} />
+              <img className="brand-mark" src={APP_ICON_SRC} alt="" aria-hidden="true" width={28} height={28} />
               <span className="brand-word">music-notation-extractor</span>
             </button>
             <span className="scope-tag">Piano · Sargam · Studio</span>
@@ -295,7 +324,13 @@ export default function App() {
             </section>
 
             <div className="home-layout">
-              <UploadPanel health={health} busy={uploading} onUpload={handleUpload} onImport={handleImport} />
+              <UploadPanel
+                health={health}
+                busy={uploading}
+                busyLabel={uploadStatus ?? undefined}
+                onUpload={handleUpload}
+                onImport={handleImport}
+              />
               <JobsList jobs={jobs} currentId={selectedId} onOpen={(id) => void selectJob(id)} onDelete={(id) => void handleDelete(id)} />
             </div>
 
@@ -309,9 +344,11 @@ export default function App() {
 
             <footer className="home-footer">
               <span>
-                {IS_WEB_SERVERLESS
-                  ? 'Hosted on Vercel. Scores and recordings are stored in this browser until you delete them.'
-                  : 'Runs on this computer. Files stay until you delete them.'}
+                {IS_ANNA
+                  ? 'Analysis runs on the music-notation-extractor cloud engine (0 Energy — no Anna AI calls). Scores are saved to your Anna library until you delete them.'
+                  : IS_WEB_SERVERLESS
+                    ? 'Hosted on Vercel. Scores and recordings are stored in this browser until you delete them.'
+                    : 'Runs on this computer. Files stay until you delete them.'}
               </span>
               <details className="fine-print">
                 <summary>Limits &amp; licenses</summary>
@@ -320,10 +357,14 @@ export default function App() {
                     Validated on clean synthetic solo-piano inputs only; not on real recordings or full mixes. Indian melody
                     mode (SwiftF0, MIT) is monophonic and experimental; Sargam uses estimated Sa and a thaat scale template,
                     not raga identification. Note lengths and key or meter estimates are not yet reliable, so check them
-                    before export. Hosted limits: audio uploads up to 4 MB (WAV, MP3, FLAC, OGG) and up to 3 minutes per clip.
-                    Detection: Basic Pitch (Apache-2.0, ONNX Runtime) and SwiftF0 (MIT) on serverless CPU. Notation and theory
-                    engine: music-notation-extractor core (score document model) with Verovio (LGPL-3.0) engraving and
-                    ReportLab PDF. Sheet drawing: OpenSheetMusicDisplay (BSD-3-Clause).
+                    before export. Hosted limits:{' '}
+                    {IS_ANNA
+                      ? 'no upload size limit — recordings up to 10 minutes per analysis pass are uploaded at full quality through Anna storage (never re-encoded in the app)'
+                      : 'clips up to 3 minutes; files over 4 MB are converted to mono in your browser (WAV, or Ogg Vorbis via wasm-media-encoders, MIT) before upload'}
+                    . Analysis runs the same engine as the
+                    desktop app: Basic Pitch (Apache-2.0, ONNX Runtime) and SwiftF0 (MIT) on serverless CPU, FFmpeg decoding
+                    via imageio-ffmpeg (LGPL/GPL build), the music-notation-extractor notation and theory engine with Verovio
+                    (LGPL-3.0) engraving and ReportLab PDF. Sheet drawing: OpenSheetMusicDisplay (BSD-3-Clause).
                   </p>
                 ) : (
                   <p>
@@ -343,7 +384,7 @@ export default function App() {
 
       {selectedId && !job && (
         <div className="boot-view">
-          <img src="/icon.svg" alt="" aria-hidden="true" width={36} height={36} />
+          <img src={APP_ICON_SRC} alt="" aria-hidden="true" width={36} height={36} />
           <p>Opening sheet…</p>
         </div>
       )}
