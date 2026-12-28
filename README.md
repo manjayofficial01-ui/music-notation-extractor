@@ -47,13 +47,13 @@
 
 ### Desktop
 
-1. Open [**GitHub Releases**](https://github.com/manjayofficial01-ui/music-notation-extractor/releases) and download **`music-notation-extractor-Setup-0.9.0.exe`** (Windows x64).
+1. Open [**GitHub Releases**](https://github.com/manjayofficial01-ui/music-notation-extractor/releases) and download **`music-notation-extractor-Setup-0.10.0.exe`** (Windows x64).
 2. Run the installer (non-one-click NSIS wizard; you can choose the install folder) and launch **`music-notation-extractor`** from the Start menu or desktop shortcut.
 3. The installer bundles the local FastAPI backend runtime, Basic Pitch and SwiftF0 ONNX models, the high-resolution piano engine, Verovio, music21 and the GeneralUser GS SoundFont — transcription and playback work offline after installation. The high-resolution piano checkpoint ships inside the installer; without it (source installs), the upload panel offers a one-time verified download, or run `sscribe backends --download-piano`.
 
-Verified build details for `music-notation-extractor-Setup-0.9.0.exe`:
-- Size: **314,463,706 bytes** (~299.9 MiB)
-- SHA-256: `8c50055ded31dd6a4be917651503c5b3dc48180c5259ed6183a87e9bc562c47c`
+Verified build details for `music-notation-extractor-Setup-0.10.0.exe`:
+- Size: **423,638,724 bytes** (~404.0 MiB)
+- SHA-256: `bd359e3ff83c2ca6c1447fd4dfd1e86ba52c736b30071756cf4dab94191e6fb0`
 - The installer is **unsigned**: Windows SmartScreen will show a warning ("More info → Run anyway").
 - `THIRD_PARTY_NOTICES.txt` is bundled in `resources/` and opens from **Help → Third-Party Notices & Licenses**.
 
@@ -187,7 +187,7 @@ env -u ELECTRON_RUN_AS_NODE CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-build
 Build outputs (gitignored):
 - Standalone backend: `desktop/backend-dist/music-notation-extractor-backend/music-notation-extractor-backend.exe`
 - Unpacked Electron app: `desktop/release/win-unpacked/music-notation-extractor.exe`
-- Installer: `desktop/release/music-notation-extractor-Setup-0.9.0.exe`
+- Installer: `desktop/release/music-notation-extractor-Setup-0.10.0.exe`
 
 Packaged smoke tests (run on `desktop/release/win-unpacked/music-notation-extractor.exe`):
 - `music-notation-extractor.exe --playback-smoke` — verifies AudioWorklet SoundFont synthesis, security headers, Host-header guard, traversal containment and UI render; prints `SMOKE_OK`.
