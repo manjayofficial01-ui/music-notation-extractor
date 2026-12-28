@@ -56,7 +56,7 @@ def _export_score_bundle(build: ScoreBuildResult, out: Path) -> dict:
     exports["musicxml"] = {"ok": musicxml_path.exists(), "path": str(musicxml_path)}
     try:
         score_mid = out / "score.mid"
-        build.score.write("midi", fp=str(score_mid))
+        write_score_midi(build, score_mid)
         exports["score_midi"] = {"ok": score_mid.exists(), "path": str(score_mid)}
     except Exception as exc:
         exports["score_midi"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}

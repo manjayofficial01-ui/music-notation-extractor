@@ -171,6 +171,10 @@ class BeatGrid:
     meter_grouping: str | None = None  # e.g. "2+3", "2+2+3", "3+3"
     meter_candidates: list[dict[str, Any]] = field(default_factory=list)
     key_candidates: list[dict[str, Any]] = field(default_factory=list)
+    # Quarter-note duration of one tracked beat in ``beats`` (1.0 for simple
+    # quarter-note pulse, 1.5 for dotted-quarter beat in compound meter, 0.5 for
+    # eighth-note pulse). ``bpm`` is always quarter-note BPM (quarters per minute).
+    beat_unit_q: float = 1.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

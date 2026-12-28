@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from .schema import SUPPORTED_KEYS, SUPPORTED_METERS, BeatGrid, NoteEvent
-from .theory import ASYMMETRIC_GROUPS, is_compound_meter, meter_quarters
+from .theory import ASYMMETRIC_GROUPS, is_compound_meter, meter_beat_q, meter_quarters
 
 HOP = 512
 SR = 22050
@@ -51,12 +51,225 @@ _ALT_GROUPINGS: dict[str, list[tuple[tuple[float, ...], str]]] = {
 }
 
 
-def bar_starts(beats: list[float], meter: str, phase: int = 0) -> list[float]:
+def bar_starts(beats: list[float], meter: str, phase: int = 0, beat_unit_q: float = 1.0) -> list[float]:
     """Interpolate fractional bar lines without inserting beats into BeatMap."""
     if not beats:
         return []
-    positions = np.arange(phase, len(beats) - 1 + 1e-7, meter_quarters(meter))
+    unit = beat_unit_q if beat_unit_q and beat_unit_q > 0 else 1.0
+    step_beats = meter_quarters(meter) / unit
+    if step_beats <= 0:
+        step_beats = meter_quarters(meter)
+    positions = np.arange(phase, len(beats) - 1 + 1e-7, step_beats)
     return np.interp(positions, np.arange(len(beats)), beats).tolist()
+
+
+def _onset_cluster_centroid(cands: list[tuple[float, float]], center: float, tol: float) -> float:
+    """Proximity-weighted mean of onset times near ``center`` (chord-aware)."""
+    near = [(t, w) for t, w in cands if abs(t - center) <= tol]
+    if not near:
+        return float(center)
+    sigma = max(1e-4, 0.6 * tol)
+    weights = [w * float(np.exp(-0.5 * ((t - center) / sigma) ** 2)) for t, w in near]
+    total = sum(weights)
+    if total <= 0:
+        return float(center)
+    return float(sum(t * wt for (t, _w), wt in zip(near, weights)) / total)
+
+
+def _cluster_attacks(attack_pts: list[tuple[float, float]], merge_tol: float = 0.035) -> list[tuple[float, float]]:
+    """Group near-simultaneous note onsets into chord attack clusters."""
+    clusters: list[tuple[float, float]] = []
+    cur: list[tuple[float, float]] = []
+    for t, w in attack_pts:
+        if cur and t - cur[-1][0] > merge_tol:
+            clusters.append((sum(x for x, _ in cur) / len(cur), float(min(4, len(cur)))))
+            cur = []
+        cur.append((t, w))
+    if cur:
+        clusters.append((sum(x for x, _ in cur) / len(cur), float(min(4, len(cur)))))
+    return clusters
+
+
+def refine_beats(
+    beats: list[float],
+    onset_env: np.ndarray,
+    events: list[NoteEvent] | None = None,
+    sr: int = SR,
+    hop_length: int = HOP,
+) -> list[float]:
+    """Align tracked beats to real attacks, fill missed beats and extend backward.
+
+    Librosa's dynamic-programming beat tracker occasionally starts on beat 2 of
+    bar 1 (skipping the opening downbeat), starts on half-phase beats between
+    real attacks before locking on, locks onto noise pulses in soft passages, or
+    sits ~30-45 ms late relative to note attacks. Any of those shifts barlines by
+    a beat or a fraction of a beat and creates false anacrusis bars or negative
+    bar-1 times. We snap tracked beats to chord-aware note-onset clusters (the
+    most accurate attack timestamps we have), fill clearly missing interior
+    beats, drop off-grid leading beats before an onset-locked run, fall back to a
+    regular attack grid when tracked beats mostly miss attacks, and extend
+    backward with a local (walking) inter-beat interval so tempo drift and missed
+    opening beats land on real leading attacks. Returns times in seconds (>= 0).
+    """
+    clean_beats = sorted({round(float(b), 6) for b in (beats or []) if b is not None and float(b) >= 0.0})
+    if len(clean_beats) < 2:
+        return [round(b, 4) for b in clean_beats]
+    ibi0 = float(np.median(np.diff(np.asarray(clean_beats, dtype=np.float64))))
+    if ibi0 <= 0.05:
+        return [round(b, 4) for b in clean_beats]
+
+    # Chord onsets carry higher total weight than single passing notes. Equal
+    # base weight avoids letting dense ornamentation pull beats off the pulse.
+    attack_pts: list[tuple[float, float]] = []
+    for e in events or []:
+        if e is None:
+            continue
+        onset = float(getattr(e, "onset", 0.0))
+        dur = float(getattr(e, "offset", onset)) - onset
+        if dur >= 0.05 and onset >= 0.0:
+            attack_pts.append((round(onset, 5), 1.0))
+    attack_pts.sort(key=lambda x: x[0])
+    if len(attack_pts) < 4:
+        # Without precise NoteEvent attack timestamps, spectral-flux minima of
+        # decaying percussion land in inter-note gaps rather than on attacks;
+        # keep the tracker's beat positions rather than pulling them off phase.
+        return [round(b, 4) for b in clean_beats]
+    cands = _cluster_attacks(attack_pts)
+    if len(cands) < 4:
+        return [round(b, 4) for b in clean_beats]
+
+    ibi = ibi0
+    beats_cur = clean_beats
+    for _ in range(2):
+        snapped = [_onset_cluster_centroid(cands, b, 0.15 * ibi) for b in beats_cur]
+        merged: list[float] = []
+        for b in snapped:
+            if merged and b - merged[-1] < 0.45 * ibi:
+                continue
+            merged.append(b)
+        if len(merged) >= 2:
+            beats_cur = merged
+            ibi = float(np.median(np.diff(np.asarray(beats_cur, dtype=np.float64))))
+
+    # Fill interior gaps that correspond to an integer number of missed beats.
+    filled = [beats_cur[0]]
+    for nxt in beats_cur[1:]:
+        gap = nxt - filled[-1]
+        k = int(round(gap / ibi))
+        if k >= 2 and abs(gap - k * ibi) <= 0.28 * ibi:
+            for j in range(1, k):
+                expected = filled[-1] + (nxt - filled[-1]) * (j / k)
+                pt = _onset_cluster_centroid(cands, expected, 0.12 * ibi)
+                if pt - filled[-1] >= 0.4 * ibi and nxt - pt >= 0.4 * ibi:
+                    filled.append(pt)
+                else:
+                    filled.append(expected)
+        filled.append(nxt)
+    beats_cur = filled
+
+    t_first = cands[0][0]
+    ct = np.array([c[0] for c in cands], dtype=np.float64)
+    lock_tol = min(0.06, 0.12 * ibi)
+    locked = [bool(np.min(np.abs(ct - b)) <= lock_tol) for b in beats_cur]
+    n_locked = sum(locked)
+
+    # Trim leading off-grid beats that precede an onset-locked run: the tracker
+    # sometimes enters on half-phase beats between attacks before locking on.
+    if n_locked >= 3 and not all(locked[:3]) and t_first < beats_cur[0] - 0.25 * ibi:
+        for k in range(1, len(beats_cur) - 2):
+            if not locked[k]:
+                continue
+            tail = locked[k:]
+            if sum(tail) < 3 or sum(tail) < 0.85 * len(tail):
+                continue
+            tail_diffs = np.diff(np.asarray(beats_cur[k:], dtype=np.float64))
+            local_ibi = float(np.median(tail_diffs[:3])) if len(tail_diffs) else ibi
+            gap_to_tail = beats_cur[k] - t_first
+            m = int(round(gap_to_tail / max(1e-3, local_ibi)))
+            if m >= 1 and abs(gap_to_tail - m * local_ibi) <= 0.32 * m * local_ibi:
+                beats_cur = beats_cur[k:]
+                ibi = local_ibi
+                locked = [bool(np.min(np.abs(ct - b)) <= min(0.06, 0.12 * ibi)) for b in beats_cur]
+                n_locked = sum(locked)
+                break
+
+    # Attack-grid rescue: tracked beats largely miss note attacks, while the
+    # attacks themselves form a steady pulse (e.g. soft notes under 18 dB noise).
+    if n_locked < 0.6 * len(beats_cur):
+        cdiffs = np.diff(ct)
+        ibi_c = float(np.median(cdiffs)) if len(cdiffs) else 0.0
+        if 0.25 <= ibi_c <= 1.5 and float(np.std(cdiffs)) / (ibi_c + 1e-9) < 0.12 and abs(ibi_c - ibi) > 0.15 * ibi_c:
+            n_beats = max(4, min(64, int(np.ceil((clean_beats[-1] - t_first) / ibi_c)) + 1))
+            rebuilt: list[float] = []
+            for k in range(n_beats):
+                expected = t_first + k * ibi_c
+                if rebuilt and expected - rebuilt[-1] < 0.4 * ibi_c:
+                    continue
+                sc = _onset_cluster_centroid(cands, expected, 0.2 * ibi_c)
+                rebuilt.append(sc if abs(sc - expected) < 0.22 * ibi_c else expected)
+            if len(rebuilt) >= 4:
+                beats_cur = rebuilt
+                ibi = ibi_c
+
+    # Extend backward over missed leading beats using a walking local IBI so
+    # tempo drift / rubato does not cause premature stopping or overshoot.
+    diffs0 = np.diff(np.asarray(beats_cur, dtype=np.float64))
+    prev_ibi = float(np.median(diffs0[:3])) if len(diffs0) else ibi
+    added = 0
+    while beats_cur[0] - t_first > 0.35 * prev_ibi and added < 32:
+        cand = beats_cur[0] - prev_ibi
+        if cand < 0.0:
+            break
+        sc = _onset_cluster_centroid(cands, cand, 0.18 * prev_ibi)
+        step = beats_cur[0] - sc
+        if sc < 0.0 or step < 0.45 * prev_ibi or step > 1.7 * prev_ibi:
+            break
+        beats_cur.insert(0, sc)
+        prev_ibi = 0.35 * prev_ibi + 0.65 * step
+        added += 1
+
+    return [round(float(b), 4) for b in beats_cur]
+
+
+def _beat_unit_for_meter(meter: str, tracked_bpm: float | None) -> float:
+    """Quarter-note length of one tracked pulse given meter and pulse rate.
+
+    In compound meter (6/8, 9/8, 12/8, 3/8) the conductor's beat is a dotted
+    quarter (1.5 q); trackers sometimes lock onto the dotted quarter and
+    sometimes onto eighth notes. For simple meters one tracked beat is one
+    quarter (for /8 asymmetric meters, either an eighth or a quarter pulse).
+    """
+    m = meter or "4/4"
+    bpm = float(tracked_bpm or 0.0)
+    try:
+        num_s, den_s = m.split("/", 1)
+        num, den = int(num_s), int(den_s)
+    except (ValueError, AttributeError):
+        return 1.0
+    if is_compound_meter(m):
+        dotted = meter_beat_q(m)  # 1.5 for /8, 3.0 for /4
+        unit_eighth = 4.0 / den
+        # Only re-map the tracked pulse when the pulse rate unambiguously
+        # indicates eighth-note tracking (>= 150 BPM) or a clear dotted-quarter
+        # pulse (<= 95 BPM). In the middle band (e.g. slow 6/8 or 9/8 played at
+        # ~115 BPM where beats are eighths or quarters), keep 1 beat = 1 quarter.
+        if bpm >= 150.0:
+            return float(unit_eighth)
+        if 0 < bpm <= 95.0:
+            return float(dotted)
+        return 1.0
+    if den == 8:
+        return 0.5 if bpm > 140.0 else 1.0
+    if den == 2:
+        return 2.0
+    if den in (4, 16):
+        # Half-note pulse tracking on a moderate quarter-note tempo (e.g. 100 BPM
+        # piece with strong beats every 1.2 s tracked as ~50 BPM): 1 tracked
+        # pulse spans 2 quarter notes so quarter-note tempo is 2x tracked BPM.
+        if 20.0 < bpm < 74.0 and 80.0 <= bpm * 2.0 <= 160.0:
+            return 2.0
+        return 1.0
+    return 1.0
 
 
 def bass_meter(events: list[NoteEvent], beats: list[float]) -> tuple[str, int] | None:
@@ -423,6 +636,9 @@ def analyze_timing(
     except Exception:
         beats = []
 
+    beat_unit_q = 1.0
+    tracked_pulse_bpm: float | None = bpm
+    ibi = np.array([], dtype=np.float64)
     if not beats:
         method = "constant_fallback"
         bpm = bpm or 120.0
@@ -431,6 +647,7 @@ def analyze_timing(
         tempo_cv = None
         stability = "unknown"
     else:
+        beats = refine_beats(beats, onset_env, events=events, sr=sr, hop_length=HOP)
         ibi = np.diff(np.array(beats))
         tempo_cv = float(np.std(ibi) / (np.mean(ibi) + 1e-9)) if len(ibi) >= 2 else None
         if tempo_cv is None:
@@ -439,8 +656,10 @@ def analyze_timing(
             stability = "steady"
         else:
             stability = "variable"
-        if bpm is None:
-            bpm = round(float(60.0 / np.median(ibi)), 2) if len(ibi) else 120.0
+        # Keep bpm consistent with the actual inter-beat spacing of ``beats``
+        # (autocorrelation tempo can be an octave or histogram artifact away).
+        tracked_pulse_bpm = float(60.0 / np.median(ibi)) if len(ibi) and np.median(ibi) > 0 else (bpm or 120.0)
+    # After meter selection below, bpm is normalized to quarter-note BPM.
 
     meter_grouping: str | None = None
     meter_candidates: list[dict[str, Any]] = []
@@ -457,14 +676,26 @@ def analyze_timing(
         meter, phase = bass
         meter_conf, meter_ambiguous = None, False
         hint_note += " Recurring low-note attacks supplied the meter and downbeat."
-    elif not meter_hint and not meter_ambiguous:
-        period_q = meter_quarters(meter)
-        if period_q == int(period_q) and period_q >= 2:
-            period = int(period_q)
-            frame_idx = np.clip((np.array(beats) * sr / HOP).astype(int), 0, len(onset_env) - 1)
-            strengths = np.array([float(np.max(onset_env[max(0, i - 2): i + 3])) for i in frame_idx])
-            phase = int(np.argmax([strengths[p::period].mean() if len(strengths[p::period]) else 0 for p in range(period)]))
-    downbeats = bar_starts(beats, meter, phase)
+        beat_unit_q = 1.0
+    else:
+        # User-supplied meter hints use the classic quarter-unit beat map
+        # (1 tracked beat = 1 quarter); auto-detected compound meters may map a
+        # dotted-quarter pulse to 1.5 quarters when pulse rate warrants it.
+        beat_unit_q = 1.0 if meter_hint else (_beat_unit_for_meter(meter, tracked_pulse_bpm) if beats else 1.0)
+        if not meter_hint and not meter_ambiguous:
+            period_q = meter_quarters(meter) / beat_unit_q
+            if abs(period_q - round(period_q)) < 1e-3 and int(round(period_q)) >= 2:
+                period = int(round(period_q))
+                frame_idx = np.clip((np.array(beats) * sr / HOP).astype(int), 0, len(onset_env) - 1)
+                strengths = np.array([float(np.max(onset_env[max(0, i - 2): i + 3])) for i in frame_idx])
+                phase = int(np.argmax([strengths[p::period].mean() if len(strengths[p::period]) else 0 for p in range(period)]))
+    downbeats = bar_starts(beats, meter, phase, beat_unit_q=beat_unit_q)
+    if method != "constant_fallback" and len(ibi) > 0 and float(np.median(ibi)) > 0:
+        bpm = round(float(60.0 / np.median(ibi)) * beat_unit_q, 2)
+        if method == "librosa_dynamic_beat" and beat_unit_q != 1.0:
+            hint_note += f" Quarter-note tempo {bpm:.2f} BPM from tracked pulse ({beat_unit_q:g} quarter notes per tracked beat)."
+    if bpm is None:
+        bpm = 120.0
 
     key, key_conf, key_ambiguous = key_hint, (1.0 if key_hint else None), (key_hint is None)
     key_candidates: list[dict[str, Any]] = []
@@ -500,6 +731,7 @@ def analyze_timing(
         meter_grouping=meter_grouping,
         meter_candidates=meter_candidates,
         key_candidates=key_candidates,
+        beat_unit_q=beat_unit_q,
         note=(
             "Tempo and beat positions are estimates (simple, compound and asymmetric meters evaluated; "
             "ensemble KS/Temperley/Bellman-Budge key analysis). Meter and key are flagged when ambiguous; "

@@ -12,7 +12,7 @@ A source event may become several tied written notes, but never extra attacks.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from . import theory as _theory
@@ -69,28 +69,42 @@ def key_signature_count(key_name: str) -> int:
 # ---------------------------------------------------------------------------
 
 class BeatMap:
-    """Maps seconds <-> quarter-note positions using a beat grid."""
+    """Maps seconds <-> quarter-note positions using a beat grid.
 
-    def __init__(self, beats: list[float] | None = None, bpm: float = 120.0, origin: float = 0.0, constant: bool = True):
+    ``beats`` holds tracked pulse times in seconds and ``beat_unit_q`` is the
+    quarter-note duration of one tracked pulse (1.0 for quarter pulse, 1.5 for
+    dotted-quarter pulse in 6/8, 0.5 for eighth-note pulse). ``bpm`` is always
+    quarter-note BPM (quarters per minute), used in constant-tempo mode.
+    """
+
+    def __init__(
+        self,
+        beats: list[float] | None = None,
+        bpm: float = 120.0,
+        origin: float = 0.0,
+        constant: bool = True,
+        beat_unit_q: float = 1.0,
+    ):
         self.bpm = float(bpm) if bpm and bpm > 0 else 120.0
         self.beats = sorted(float(b) for b in (beats or []))
         self.origin = float(origin)
+        self.beat_unit_q = float(beat_unit_q) if beat_unit_q and beat_unit_q > 0 else 1.0
         self.constant = bool(constant or len(self.beats) < 2)
 
     @classmethod
     def from_grid(cls, grid: BeatGrid, settings: ScoreSettings) -> "BeatMap":
+        beat_unit_q = getattr(grid, "beat_unit_q", 1.0) or 1.0
         bpm = float(settings.tempo_bpm or grid.bpm or 120.0)
         if settings.tempo_bpm is not None or settings.beat_origin is not None or grid.method in ("none", "failed", "constant_fallback"):
             origin = settings.beat_origin
             if origin is None:
                 origin = grid.beats[0] if grid.beats else 0.0
-            return cls([], bpm=bpm, origin=origin, constant=True)
+            return cls([], bpm=bpm, origin=origin, constant=True, beat_unit_q=beat_unit_q)
         beats = list(grid.beats)
-        return cls(beats, bpm=bpm, origin=beats[0] if beats else 0.0, constant=len(beats) < 2)
+        return cls(beats, bpm=bpm, origin=beats[0] if beats else 0.0, constant=len(beats) < 2, beat_unit_q=beat_unit_q)
 
-    def sec_to_q(self, t: float) -> float:
-        if self.constant:
-            return (t - self.origin) * self.bpm / 60.0
+    def _beat_pos(self, t: float) -> float:
+        """Fractional index of ``t`` within ``self.beats`` (0-based)."""
         beats = self.beats
         n = len(beats)
         if t <= beats[0]:
@@ -108,21 +122,27 @@ class BeatMap:
                 hi = mid
         return lo + (t - beats[lo]) / (beats[hi] - beats[lo])
 
+    def sec_to_q(self, t: float) -> float:
+        if self.constant:
+            return (t - self.origin) * self.bpm / 60.0
+        return self._beat_pos(t) * self.beat_unit_q
+
     def q_to_sec(self, q: float) -> float:
         if self.constant:
             return self.origin + q * 60.0 / self.bpm
+        pos = q / self.beat_unit_q
         beats = self.beats
         n = len(beats)
-        if q <= 0:
+        if pos <= 0:
             ibi = beats[1] - beats[0]
-            return beats[0] + q * ibi
-        if q >= n - 1:
+            return beats[0] + pos * ibi
+        if pos >= n - 1:
             ibi = beats[-1] - beats[-2]
-            return beats[-1] + (q - (n - 1)) * ibi
-        i = int(math.floor(q + 1e-9))
+            return beats[-1] + (pos - (n - 1)) * ibi
+        i = int(math.floor(pos + 1e-9))
         if i >= n - 1:
             return beats[-1]
-        frac = q - i
+        frac = pos - i
         return beats[i] + frac * (beats[i + 1] - beats[i])
 
 
@@ -230,6 +250,40 @@ def _snap(q: float, candidates: list[float]) -> float:
 
 def _is_multiple(x: float, step: float, tol: float = 1e-3) -> bool:
     return abs(x / step - round(x / step)) < tol
+
+
+def _detect_triplets_for_audio(q_raw_onsets: list[float], q_step: float) -> bool:
+    """Detect triplet subdivisions in unquantized audio-note positions.
+
+    Straight 16th/eighth rhythms sit at multiples of ``q_step`` (0, 1/4, 1/2,
+    3/4 ...), whereas triplet eighth/quarter attacks land at 1/6, 1/3, 2/3, 5/6
+    of a quarter. Only enable triplet quantization when at least 25% of onset
+    clusters (with >= 6 clusters) lie clearly closer to the triplet grid than to
+    the binary grid — so straight passages are never bent into triplets.
+    """
+    if len(q_raw_onsets) < 6:
+        return False
+    vals = sorted(q_raw_onsets)
+    clusters: list[list[float]] = []
+    for q in vals:
+        if clusters and q - clusters[-1][-1] <= 0.05:
+            clusters[-1].append(q)
+        else:
+            clusters.append([q])
+    centers = [sum(c) / len(c) for c in clusters]
+    if len(centers) < 6:
+        return False
+    trip_points = (1.0 / 6.0, 1.0 / 3.0, 2.0 / 3.0, 5.0 / 6.0)
+    hits = 0
+    for c in centers:
+        frac = c - math.floor(c)
+        d_trip = min(abs(frac - p) for p in trip_points) * 1.0
+        # Wrap distance around 1.0 (1/6 is far from 0, no wrap needed for these points).
+        u = q_step if q_step > 1e-6 else 0.25
+        d_bin = abs(c / u - round(c / u)) * u
+        if d_trip <= 0.04 and d_trip < 0.55 * d_bin:
+            hits += 1
+    return hits / len(centers) >= 0.25
 
 
 @dataclass
@@ -405,8 +459,22 @@ def _group_units(qevents: list[_QEvent]) -> list[_Unit]:
 
 
 def _assign_voices(units: list[_Unit], max_voices: int = 2, warnings: list[str] | None = None) -> list[list[_Unit]]:
+    """Distribute overlapping chord/attack groups into non-overlapping voices.
+
+    Gould (Behind Bars): two-voice texture per staff is preferred, but inner
+    sustained notes or three-part chords sometimes require a third voice.
+    Truncating an earlier note to ``q_off = new.q_on`` can produce zero-length
+    notes that vanish from the score, break traceability invariants and change
+    the music. Instead, overflow into an additional voice (numbers 1..16 are
+    supported by MusicXML and score_doc); every kept note keeps its full
+    quantized onset and duration.
+    """
     voices: list[list[_Unit]] = []
+    overflow_warned = False
     for u in units:
+        if u.q_off - u.q_on <= EPS:
+            # Defensive floor: never emit a zero-duration unit.
+            u.q_off = round(u.q_on + 0.0625, 6)
         placed = False
         for v in voices:
             if not v or v[-1].q_off <= u.q_on + EPS:
@@ -414,19 +482,13 @@ def _assign_voices(units: list[_Unit], max_voices: int = 2, warnings: list[str] 
                 placed = True
                 break
         if not placed:
-            if len(voices) < max_voices:
-                voices.append([u])
-            else:
-                vi = min(range(len(voices)), key=lambda i: voices[i][-1].q_off)
-                last_u = voices[vi][-1]
-                if last_u.q_off > u.q_on + EPS:
-                    last_u.q_off = u.q_on
-                    last_u.trimmed = True
-                    if warnings is not None:
-                        warnings.append(
-                            f"Trimmed overlapping note at q={u.q_on:.2f} in voice {vi + 1} to keep {max_voices} readable voices."
-                        )
-                voices[vi].append(u)
+            if len(voices) >= 2 and not overflow_warned and len(voices) < max_voices * 4:
+                overflow_warned = True
+                if warnings is not None:
+                    warnings.append(
+                        f"Additional voice added for overlapping sustained notes (up to 2 voices preferred per staff; notes are not shortened)."
+                    )
+            voices.append([u])
     return voices
 
 
@@ -639,7 +701,14 @@ def build_score_map(
 
     beat_map = BeatMap.from_grid(beat_grid, settings)
     q_step = 4.0 / settings.grid
-    t_base = q_step * 2.0 / 3.0 if settings.triplets else None
+    allow_trip = bool(settings.triplets)
+    if not allow_trip and beat_grid.method == "librosa_dynamic_beat" and settings.tempo_bpm is None and kept:
+        raw_onsets = [beat_map.sec_to_q(ev.onset) for ev in kept]
+        allow_trip = _detect_triplets_for_audio(raw_onsets, q_step)
+        if allow_trip:
+            warnings.append("Triplet subdivisions detected in the audio timing and enabled for quantization.")
+    eff_settings = replace(settings, triplets=allow_trip) if allow_trip != settings.triplets else settings
+    t_base = q_step * 2.0 / 3.0 if allow_trip else None
     candidates = [q_step] + ([t_base] if t_base else [])
 
     # Quantize kept events.
@@ -668,19 +737,40 @@ def build_score_map(
                 pickup_q = 0.0
                 start_q = math.floor((q_first + EPS) / measure_len0) * measure_len0
         else:
+            # Anchor the barline lattice to the first detected downbeat when
+            # available (``analyze_timing`` aligns ``downbeats[0]`` with the
+            # bar-1 attack grid). Use the exact quarter phase rather than an
+            # integer-rounded value so compound meters keep phase.
             phase = 0.0
             if (beat_grid.method == 'librosa_dynamic_beat' and beat_grid.downbeats
-                    and not beat_grid.meter_ambiguous and beat_grid.meter == base_meter
                     and settings.tempo_bpm is None and settings.beat_origin is None):
-                phase = round(beat_map.sec_to_q(beat_grid.downbeats[0]))
-            bar_floor = phase + math.floor((q_first - phase + EPS) / measure_len0) * measure_len0
-            pos = q_first - bar_floor
+                phase = round(beat_map.sec_to_q(beat_grid.downbeats[0]), 6)
+            bar_floor = round(phase + math.floor((q_first - phase + EPS) / measure_len0) * measure_len0, 6)
+            pos = round(q_first - bar_floor, 6)
+            # True anacrusis (Gould p. 45): only when the first notes fall in the
+            # final half of a bar so the incomplete bar is shorter than a full bar.
+            # Slight lateness after a downbeat (pos small) is a full bar with a
+            # rest/offset, never a pickup, and never place notes on a grid
+            # negative to bar 1 just because the beat tracker skipped beat 1.
             if pos > EPS and pos >= measure_len0 / 2.0 - EPS:
                 pickup_q = round(measure_len0 - pos, 6)
                 start_q = q_first
             else:
                 pickup_q = 0.0
-                start_q = round(q_first - pos, 6)
+                start_q = bar_floor
+            # Bar 1 must never start at negative audio time (e.g. when a downbeat
+            # was interpolated before recording start): advance along the bar
+            # lattice up to the first note so start_sec and start_offset_sec agree.
+            guard = 0
+            while (
+                guard < 64
+                and beat_map.q_to_sec(start_q) < 0.0
+                and round(start_q + measure_len0, 6) <= q_first + EPS
+            ):
+                start_q = round(start_q + measure_len0, 6)
+                guard += 1
+            if beat_map.q_to_sec(start_q) < 0.0:
+                start_q = q_first
 
         spans = _generate_spans(start_q, q_last, base_meter, pickup_q, settings.meter_changes)
         for s in spans:
@@ -716,7 +806,7 @@ def build_score_map(
                         durs = _theory.decompose_metric(
                             local_off, round(e - s, 6), span.meter,
                             pickup=span.is_pickup, measure_length_q=span.length_q,
-                            for_rest=False, allow_triplets=settings.triplets,
+                            for_rest=False, allow_triplets=allow_trip,
                         )
                         cur = local_off
                         for d in durs:
@@ -757,13 +847,13 @@ def build_score_map(
                     cursor = 0.0
                     for p in note_pieces:
                         gap = round(p.offset_q - cursor, 6)
-                        if gap > EPS and not _absorb_small_gap(full, gap, q_step, settings, span):
-                            full.extend(_rest_pieces(hand, v_idx, span, cursor, gap, settings))
+                        if gap > EPS and not _absorb_small_gap(full, gap, q_step, eff_settings, span):
+                            full.extend(_rest_pieces(hand, v_idx, span, cursor, gap, eff_settings))
                         full.append(p)
                         cursor = round(p.offset_q + p.dur_q, 6)
                     gap = round(span.length_q - cursor, 6)
-                    if gap > EPS and not _absorb_small_gap(full, gap, q_step, settings, span):
-                        full.extend(_rest_pieces(hand, v_idx, span, cursor, gap, settings))
+                    if gap > EPS and not _absorb_small_gap(full, gap, q_step, eff_settings, span):
+                        full.extend(_rest_pieces(hand, v_idx, span, cursor, gap, eff_settings))
                     content[key] = full
 
     if not spans:
@@ -775,7 +865,7 @@ def build_score_map(
         for hand in ("RH", "LH"):
             for v_idx in (1,):
                 for span in spans:
-                    content[(hand, span.index, v_idx)] = _rest_pieces(hand, v_idx, span, 0.0, span.length_q, settings)
+                    content[(hand, span.index, v_idx)] = _rest_pieces(hand, v_idx, span, 0.0, span.length_q, eff_settings)
         hand_voice_counts = {"RH": 1, "LH": 1}
         beat_map = BeatMap([], bpm=bpm, origin=settings.beat_origin or 0.0, constant=True)
 
@@ -824,7 +914,7 @@ def build_score_map(
         "meter_confidence": beat_grid.meter_confidence,
         "meter_ambiguous": bool(beat_grid.meter_ambiguous) if settings.time_signature is None else False,
         "grid": settings.grid,
-        "triplets": settings.triplets,
+        "triplets": allow_trip,
         "settings": settings.to_dict(),
         "measures": [s.to_dict(beat_map) for s in spans],
         "written_notes": written_notes,
@@ -1011,7 +1101,7 @@ def _rest_pieces(hand: str, v_idx: int, span: MeasureSpan, start_off: float, gap
     durs = _theory.decompose_metric(
         start_off, gap, span.meter,
         pickup=span.is_pickup, measure_length_q=span.length_q,
-        for_rest=True, allow_triplets=True,
+        for_rest=True, allow_triplets=settings.triplets,
     )
     for d in durs:
         out.append(

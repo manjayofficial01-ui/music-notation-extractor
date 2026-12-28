@@ -25,10 +25,12 @@ import numpy as np
 
 from sc_engine.schema import SUPPORTED_KEYS, SUPPORTED_METERS, BeatGrid, NoteEvent
 from sc_engine.timing import (
+    _beat_unit_for_meter,
     bar_starts,
     bass_meter,
     estimate_key_ensemble,
     estimate_meter_candidates,
+    refine_beats,
 )
 from sc_engine.theory import meter_quarters
 
@@ -109,6 +111,9 @@ def analyze_timing_web(
 
     tempo_cv: float | None = None
     stability = "unknown"
+    beat_unit_q = 1.0
+    tracked_pulse_bpm: float | None = bpm
+    ibi = np.array([], dtype=np.float64)
     if not beats:
         method = "constant_fallback"
         bpm = bpm or 120.0
@@ -117,6 +122,7 @@ def analyze_timing_web(
         tempo_cv = None
         stability = "unknown"
     else:
+        beats = refine_beats(beats, onset_env, events=events, sr=SR, hop_length=HOP)
         ibi = np.diff(np.array(beats))
         tempo_cv = float(np.std(ibi) / (np.mean(ibi) + 1e-9)) if len(ibi) >= 2 else None
         if tempo_cv is None:
@@ -125,8 +131,7 @@ def analyze_timing_web(
             stability = "steady"
         else:
             stability = "variable"
-        if bpm is None:
-            bpm = round(float(60.0 / np.median(ibi)), 2) if len(ibi) else 120.0
+        tracked_pulse_bpm = float(60.0 / np.median(ibi)) if len(ibi) and np.median(ibi) > 0 else (bpm or 120.0)
 
     meter_grouping: str | None = None
     meter_candidates: list[dict[str, Any]] = []
@@ -143,14 +148,23 @@ def analyze_timing_web(
         meter, phase = bass
         meter_conf, meter_ambiguous = None, False
         hint_note += " Recurring low-note attacks supplied the meter and downbeat."
-    elif not meter_hint and not meter_ambiguous:
-        period_q = meter_quarters(meter)
-        if period_q == int(period_q) and period_q >= 2:
-            period = int(period_q)
-            frame_idx = np.clip((np.array(beats) * SR / HOP).astype(int), 0, len(onset_env) - 1)
-            strengths = np.array([float(np.max(onset_env[max(0, i - 2): i + 3])) for i in frame_idx])
-            phase = int(np.argmax([strengths[p::period].mean() if len(strengths[p::period]) else 0 for p in range(period)]))
-    downbeats = bar_starts(beats, meter, phase)
+        beat_unit_q = 1.0
+    else:
+        beat_unit_q = 1.0 if meter_hint else (_beat_unit_for_meter(meter, tracked_pulse_bpm) if beats else 1.0)
+        if not meter_hint and not meter_ambiguous:
+            period_q = meter_quarters(meter) / beat_unit_q
+            if abs(period_q - round(period_q)) < 1e-3 and int(round(period_q)) >= 2:
+                period = int(round(period_q))
+                frame_idx = np.clip((np.array(beats) * SR / HOP).astype(int), 0, len(onset_env) - 1)
+                strengths = np.array([float(np.max(onset_env[max(0, i - 2): i + 3])) for i in frame_idx])
+                phase = int(np.argmax([strengths[p::period].mean() if len(strengths[p::period]) else 0 for p in range(period)]))
+    downbeats = bar_starts(beats, meter, phase, beat_unit_q=beat_unit_q)
+    if method != "constant_fallback" and len(ibi) > 0 and float(np.median(ibi)) > 0:
+        bpm = round(float(60.0 / np.median(ibi)) * beat_unit_q, 2)
+        if method == _DYNAMIC_BEAT_METHOD and beat_unit_q != 1.0:
+            hint_note += f" Quarter-note tempo {bpm:.2f} BPM from tracked pulse ({beat_unit_q:g} quarter notes per tracked beat)."
+    if bpm is None:
+        bpm = 120.0
 
     key, key_conf, key_ambiguous = key_hint, (1.0 if key_hint else None), (key_hint is None)
     key_candidates: list[dict[str, Any]] = []
@@ -181,6 +195,7 @@ def analyze_timing_web(
         meter_grouping=meter_grouping,
         meter_candidates=meter_candidates,
         key_candidates=key_candidates,
+        beat_unit_q=beat_unit_q,
         note=(
             "Tempo and beat positions are estimates (simple, compound and asymmetric meters evaluated; "
             "ensemble KS/Temperley/Bellman-Budge key analysis). Meter and key are flagged when ambiguous; "

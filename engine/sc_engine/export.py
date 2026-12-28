@@ -39,10 +39,21 @@ def write_musicxml(result: ScoreBuildResult, path: str | Path) -> str:
 
 
 def write_score_midi(result: ScoreBuildResult, path: str | Path) -> str:
-    """Quantized score MIDI (notation timing), not the performance timing."""
+    """Quantized score MIDI (notation timing), not the performance timing.
+
+    Built from the score document timeline via mido rather than music21's MIDI
+    exporter: music21 realizes ``ChordSymbol`` harmony objects as pitched chord
+    tones spanning whole measures, which pollutes playback with notes that are
+    not in the score. The document timeline merges tie chains, applies the
+    measure tempo maps, and writes only real score notes.
+    """
+    from .score_doc import write_score_doc_midi
+    from .score_ops import doc_from_score_map
+
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    result.score.write("midi", fp=str(path))
+    doc = doc_from_score_map(result.score_map, title=result.score_map.get("title"))
+    write_score_doc_midi(doc, path)
     if not path.exists() or path.stat().st_size == 0:
         raise ExportError("Score MIDI export produced no file.")
     return str(path)
@@ -97,7 +108,7 @@ def write_timing_csv(grid: BeatGrid, path: str | Path) -> str:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     from .timing import bar_starts
-    downbeats = grid.downbeats or bar_starts(grid.beats, grid.meter or '4/4')
+    downbeats = grid.downbeats or bar_starts(grid.beats, grid.meter or '4/4', beat_unit_q=grid.beat_unit_q)
     downbeat_keys = {round(float(t), 4) for t in downbeats}
     times = sorted({round(float(t), 4) for t in grid.beats} | downbeat_keys)
     measure = beat_in_measure = 0

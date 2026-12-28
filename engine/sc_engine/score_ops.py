@@ -20,6 +20,7 @@ Edit semantics
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any
 
 from . import theory as _theory
@@ -1166,6 +1167,75 @@ def _recover_fine_ties(notes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [n for n in recovered if n is not None]
 
 
+def _apply_measure_tempo_maps(
+    part_measures: list[dict[str, Any]],
+    measures_meta: list[dict[str, Any]],
+    default_bpm: float,
+) -> None:
+    """Derive sparse local tempo changes from measured pulse/bar audio times.
+
+    ``score_map`` measures carry audio-clock ``start_sec``, ``end_sec`` and
+    ``pulse_times`` from the beat map. Turning those into standard
+    ``tempo_changes`` entries makes ``build_timeline`` and ``score.mid`` play at
+    the recording's actual tempo (including rubato and slight bar-to-bar tempo
+    variation) instead of a single constant ``bpm`` anchored at t=0. Marks are
+    only emitted at measure 1 beat 0 and where local tempo differs from the
+    currently active tempo by more than 0.8% (or 0.6 BPM), so steady passages
+    keep clean, sparse tempo markings.
+    """
+    active = float(default_bpm)
+    for m_idx, pm in enumerate(part_measures):
+        if m_idx >= len(measures_meta):
+            break
+        meta = measures_meta[m_idx]
+        try:
+            s_sec = float(meta.get("start_sec"))
+            e_sec = float(meta.get("end_sec"))
+        except (TypeError, ValueError):
+            continue
+        length_q = float(pm["length_q"])
+        if not (math.isfinite(s_sec) and math.isfinite(e_sec)) or e_sec - s_sec <= 0.05 or length_q <= 0:
+            continue
+        meter = str(pm.get("meter") or "4/4")
+        local_pulses = _theory.measure_pulses(meter, length_q, bool(pm.get("pickup", False)))
+        segments: list[tuple[float, float, float]] = []  # (local_beat, dur_q, dur_sec)
+        pulse_times = meta.get("pulse_times")
+        if isinstance(pulse_times, list) and len(pulse_times) == len(local_pulses) and local_pulses:
+            times: list[float] = []
+            ok = True
+            for t in pulse_times:
+                try:
+                    ft = float(t)
+                except (TypeError, ValueError):
+                    ok = False
+                    break
+                if not math.isfinite(ft) or (times and ft <= times[-1] + 1e-4):
+                    ok = False
+                    break
+                times.append(ft)
+            if ok and times[0] >= s_sec - 0.05 and times[-1] < e_sec + 1e-4:
+                for k, off in enumerate(local_pulses):
+                    if k + 1 < len(local_pulses):
+                        dq = local_pulses[k + 1] - off
+                        ds = times[k + 1] - times[k]
+                    else:
+                        dq = length_q - off
+                        ds = e_sec - times[k]
+                    if dq > 1e-4 and ds > 1e-4:
+                        segments.append((float(off), float(dq), float(ds)))
+        if not segments:
+            segments = [(0.0, float(length_q), e_sec - s_sec)]
+
+        changes: list[dict[str, Any]] = []
+        for beat, dq, ds in segments:
+            bpm = round(max(20.0, min(400.0, dq * 60.0 / ds)), 2)
+            keep = (m_idx == 0 and beat == 0.0) or abs(bpm - active) > max(0.6, 0.008 * active)
+            if keep:
+                changes.append({"beat": round(beat, 4), "bpm": bpm})
+                active = bpm
+        pm["tempo_changes"] = changes
+
+
 def doc_from_score_map(
     score_map: dict[str, Any] | None,
     *,
@@ -1240,7 +1310,9 @@ def doc_from_score_map(
             "number": i + 1, "length_q": qround(length), "pickup": bool(meta.get("is_pickup", False)),
             "meter": meter, "key": m_key, "fifths": m_fifths,
             "voices": [], "chords": [], "dynamics": [], "directions": [],
+            "tempo_changes": [],
         })
+    _apply_measure_tempo_maps(part_measures, measures_meta, tempo)
 
     allocator = IdAllocator()
     used_ids: set[str] = set()
@@ -1330,6 +1402,19 @@ def doc_from_score_map(
     source: dict[str, Any] = {"kind": source_kind}
     if job_id:
         source["job_id"] = job_id
+    # Audio-clock anchor: bar 1's start position in the original recording
+    # (lead-in before bar 1). Preserved by normalize_score_doc via `source`, so
+    # timeline seconds, loop ranges and cursor positions stay in the same clock
+    # domain as the recording. Default 0.0 keeps un-anchored scores unchanged.
+    m0_meta = measures_meta[0] if measures_meta else {}
+    m0_start_sec = m0_meta.get("start_sec")
+    m0_end_sec = m0_meta.get("end_sec")
+    if (
+        isinstance(m0_start_sec, (int, float)) and not isinstance(m0_start_sec, bool)
+        and isinstance(m0_end_sec, (int, float)) and float(m0_end_sec) > float(m0_start_sec)
+        and math.isfinite(float(m0_start_sec))
+    ):
+        source["timing"] = {"start_offset_sec": round(max(0.0, float(m0_start_sec)), 6)}
     raw = {
         "schema_version": SCORE_DOC_SCHEMA_VERSION,
         "kind": "score_doc",

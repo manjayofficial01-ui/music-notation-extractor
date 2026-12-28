@@ -494,3 +494,81 @@ Additional integration checks performed inside tests:
 - Verify auto-fixed and natively re-exported MusicXML in external desktop editors (MuseScore, Sibelius, Finale) on a desktop test machine.
 - Consider an optional "re-check exported MusicXML before download" toggle on the Export bar using `check_musicxml_theory` on `GET /files/musicxml`.
 - MIDI (`.mid`) import still uses the `music21` event-rebuild path (MIDI has no native multi-voice engraving/spelling semantics equivalent to MusicXML).
+
+---
+
+## 18. Playback-vs-recording and notation fidelity (2026-12-28 pass)
+
+This pass answered a concrete listening complaint: *"when I compare the extracted music notation with the real music notation and press play, there are lots of differences."* The defects were not in pitch detection alone (raw detected-note onset F1 on the `eval` ground-truth set reached 0.818–1.000), but in how detected performances were turned into barlines, beat units, tempo marks, voices, MIDI, and playback seconds.
+
+### 18.1 Primary theoretical principles revisited
+
+1. **Beat unit and quarter-note BPM (Read ch. 9–10; Gould p. 42, "Time signatures").**
+   - A time signature's denominator names the *written beat unit*, not always the conductor's pulse: in **compound meter** (`6/8`, `9/8`, `12/8`), the beat is a dotted quarter (`1.5` quarter notes), divided into three eighths; in **slow simple meter**, a tracker may lock onto half-note pulses (`2.0` quarter notes per pulse).
+   - Therefore a single unqualified "BPM" is ambiguous. We enforce a strict convention: `BeatGrid.bpm`, `score_map["bpm"]`, `score_doc.tempo`, MusicXML `<metronome><beat-unit>quarter</beat-unit>` and MIDI `set_tempo` are **always quarter-note BPM**. The tracked pulse length is carried separately as `BeatGrid.beat_unit_q` (`1.0` quarter pulse, `1.5` dotted-quarter pulse, `0.5` eighth-note pulse, `2.0` half-note pulse), and `BeatMap` converts fractional tracked-beat position `b` to musical quarters by `q = b * beat_unit_q`.
+   - `bar_starts` steps by `meter_quarters / beat_unit_q` tracked beats so barlines in compound meter fall every 2 dotted-quarter pulses (for `6/8` with `beat_unit_q=1.5`), never every 3 quarter-notes as if 3 quarter notes made a `6/8` bar.
+
+2. **Anacrusis (pickup) vs. complete first bar (Gould p. 45; MusicXML 4.0 `<measure implicit="yes">`).**
+   - In an **anacrusis**, the incomplete opening bar contains *only* the missing beats' complement, and the next barline is a true metric downbeat on the lattice `start_q + pickup_q = bar_grid + k*measure_len`. Gould's numbering convention: a pickup bar is not counted as bar 1 of the full-bar sequence (ScoreScribe stores internal sequential `index` starting at 1 and `number = 0` for pickup when serializing numbers; `score_doc` stores `pickup: true` with `length_q = pickup_q`).
+   - **Crucial anti-false-pickup rule:** a note starting slightly *after* beat 1 (late entrance after silence, or tracker lag of 30–50 ms) belongs to a **full bar 1** with a rest/short initial gap, never a pickup. An automatic pickup is declared only when the first attack's position `pos` inside the bar lattice satisfies `pos >= measure_len / 2` (anacrusis length `pickup_q <= measure_len / 2`). Bar 1 is anchored to `downbeats[0]` mapped through `BeatMap` with exact quarter phase, and bar 1's `start_sec` is never allowed to be negative (below recording start). Internally `MeasureSpan.number` and `score_doc` measures use consistent sequential `1..N` indices with `is_pickup`/`pickup` flags; both MusicXML writers serialize a pickup bar as `<measure number="0" implicit="yes">` with bar 2 numbered `1` (`export.py` music21 path and `score_xml._measure_number` in the `score_doc` writer).
+
+3. **Performance timing vs. notation timing (two separate layers).**
+   - `note_events.json` stores *performance* times in seconds as detected in the recording. Notation (`score_map`, `score_doc`) stores *written* quarter positions `q_on`, durations `dur_q`, ties, rests and tuplets. Written durations should be musically idiomatic (e.g., eighth/quarter values, ties where notation rules require them), not raw millisecond offsets; playback of the *score* follows the written durations and ties, whereas playback of the *recording* follows audio time. Conflating these (or expecting score-MIDI note lengths to equal piano key-release times) is a category error — but **attack times of the score played at its tempo map must match the recording's attacks**.
+
+4. **Voice integrity on a staff (Gould pp. 48–50).**
+   - Two voices per staff are preferred, but three or more voices are standard when inner sustained parts overlap. Inside any single voice, notes and rests must tile the measure without overlaps or gaps and sum to exactly `length_q` (including pickup bars whose length is `pickup_q`).
+   - **Never truncate a sustaining note to `q_off = next.q_on`** merely to cram it into 2 voices: truncation at the same onset produces zero-length pieces that vanish from expansion, break `attacks_per_event_ok` / `traceability_ok` invariants, and change the music. `_assign_voices` now opens an additional voice (supported by `score_doc` and per-`(staff, voice)` MusicXML `<voice>` numbering) and emits a single informative warning.
+
+5. **Ties, slurs, and why chord symbols are not notes (Gould pp. 57–58, 219–221; MusicXML `<harmony>` vs `<note>`).**
+   - A **tie** joins two notes of the same written pitch and staff position to form one sounding duration; enharmonic respelling mid-tie is forbidden. Playback and MIDI export must merge tie chains (`start` → `continue` → `stop`) into one note-on/note-off.
+   - `<harmony>` chord symbols are *text/analysis annotations* above the staff. Exporting MIDI through `music21`'s `score.write("midi")` realized `ChordSymbol` objects as extra pitched chord tones spanning whole bars (e.g. phantom `[C3 E3 G3 B3]` notes lasting 4 beats). Both `export.write_score_midi` and the import fallback now export MIDI via `write_score_doc_midi(doc_from_score_map(score_map))` (mido-based), which serializes only real score notes with merged ties and per-measure `tempo_changes` — never chord-symbol realizations.
+
+6. **The three clocks and why playback used to differ from the recording.**
+   - Three distinct time coordinates exist in an audio-to-score system, and confusing any two of them causes audible and visible misalignment:
+     1. **Audio/recording clock** `t_audio` (seconds): `0` = start of the audio file, *including lead-in silence* (e.g. `0.30 s` or `0.40 s` before the first note). This is the clock of `media.currentTime`, the waveform, and Original-audio playback.
+     2. **Score quarter clock** `q` (quarters): `q = 0` at bar 1 beat 1 of `score_doc` (measure 1 `start_q` in `linear_measure_times` is `0.0`).
+     3. **MIDI tick clock**: MIDI tick `0` = start of bar 1 of the score (`write_score_doc_midi` writes `tick(q)` from `play_q`, which starts at `0`).
+   - The bridge between audio seconds and score quarters is a **piecewise-linear tempo map anchored at bar 1's audio offset**:
+     `t_audio(q) = start_offset_sec + sum_{i} (q_{i+1} - q_i) * 60 / bpm_i` (for `q_i <= q < q_{i+1}`),
+     and its inverse `q(t_audio)` for mapping detected onsets into quarters.
+   - **What was wrong before:** `build_timeline` and `linear_measure_times` started `start_sec`/`play_sec` at `0.0` instead of bar 1's audio start, and used one global constant BPM (`grid.bpm`). As a result, Original playback used `t_audio`, Natural-synth playback and `score.mid` played at a different clock offset and speed, and `Transport.switchMode` (which copies `displayTime` directly between `media.currentTime` and `synthRef.seek(t)`) jumped by `start_offset_sec` plus accumulated tempo error. Bar loops, metronome clicks, note-click seeks, and score cursor highlights all inherited the mismatch.
+   - **Fix:** `doc_from_score_map` writes `doc["source"]["timing"]["start_offset_sec"]` (preserved verbatim by `normalize_score_doc`) and derives sparse per-measure `tempo_changes` from `score_map.measures` `pulse_times`/`start_sec`/`end_sec` (emitting beat-0 of bar 1 and segments whose BPM differs from the active tempo by `> max(0.6 BPM, 0.8%)`). `linear_measure_times` and `build_timeline` start `start_sec`/`play_sec` at `_audio_start_offset(doc)`. Now `timeline.notes[].onset_sec`, `timeline.measures[].start_sec` and `score_map.measures[].start_sec` are all on the **recording's audio clock**, while `score.mid` tick 0 = bar 1 and its note onsets shifted by `start_offset_sec` equal `timeline` `onset_sec` to within milliseconds. Switching Original ↔ Natural mid-bar is now seamless.
+
+7. **Beat-grid refinement principles (musical pulse vs. tracker phase).**
+   - Librosa's dynamic-programming tracker estimates a periodic grid from spectral flux, which in real recordings can: (a) start on beat 2 or on half-phase beats *between* attacks before locking on; (b) drop the opening downbeat; (c) lock onto background noise (18 dB SNR) at a wrong pulse rate; or (d) track half-note or eighth-note pulses instead of quarter notes.
+   - `refine_beats` (shared verbatim by desktop/server `analyze_timing` and hosted `web_backend/timing_web.py`, keeping bit-identical parity) corrects the grid *without* altering a single detected note event:
+     - Clusters NoteEvent onsets (`dur >= 0.05 s`) into chord-aware attack clusters (35 ms merge window, capped weights) so chords don't dominate and octave-jittered attacks share one timestamp.
+     - Snaps tracked beats within `0.15 * IBI` to those cluster centroids (2 rounds, merging points closer than `0.45 * IBI`) and fills interior gaps whose length is an integer number of missed beats (`k = round(gap/IBI) >= 2`, within `0.28 * IBI`).
+     - Drops **off-grid leading beats** before a long onset-locked run when the first musical attack precedes them and the gap from the first attack to the locked run is an integer number of local beats (eliminates half-phase starts like `0.6037, 1.161` before a `1.7067` run in an 84→112 BPM drift recording).
+     - **Attack-grid rescue:** if `< 60%` of tracked beats lie near note attacks yet the attacks themselves form a steady pulse (`CV < 12%` of cluster-to-cluster intervals, distinct from tracked IBI), rebuilds the grid from the attack clusters at their pulse period (recovers 80 BPM soft sustained notes under 18 dB noise where librosa tracked a noisy ~114 BPM grid).
+     - **Walking-IBI backward extension:** extends backward toward the first attack cluster using a local inter-beat interval updated from the last accepted beat pair (`prev_ibi ← 0.35*prev_ibi + 0.65*step`), stopping within `0.35*IBI` of the first attack and never emitting negative times. Works on grids with as few as 2 tracked beats (3-beat grids previously returned unrefined). Without `>= 4` NoteEvent attack clusters, raw tracker beats are returned unchanged so synthetic click-track tests are never pulled off phase by spectral-flux decay minima.
+     - **Triplet auto-detection** is conservative and consistent: enabled only for un-overridden dynamic beat grids with `>= 6` onset clusters and `>= 25%` of clusters within `0.04q` of `{1/6, 1/3, 2/3, 5/6}` and `< 0.55 ×` binary grid distance; the same `allow_triplets` flag is passed to note decomposition, small-gap absorption, and rest decomposition (`_rest_pieces` previously hardcoded `allow_triplets=True`, mixing binary notes with triplet rests).
+
+### 18.2 Measured results (ground-truth fixtures)
+
+Playback timeline and exported `score.mid` were evaluated against the ground-truth note list (`match_notes`, 50 ms onset tolerance). `score.mid` onsets are shifted by bar 1 `start_sec` because Standard MIDI files begin at bar 1 tick 0.
+
+| Fixture | Before `timeline` F1 | After `timeline` F1 | Raw detection F1 | After `score.mid` F1 | MAE (s) | Bar 1 (`pickup`, `start_sec` vs true first onset) |
+|---|---:|---:|---:|---:|---:|---|
+| `eval_01_minuet_c` (96 BPM 4/4) | 0.156 | **0.958** | 0.958 | **0.958** (n=99 vs 118 before) | 0.0085 | full, 0.4005 vs 0.397 |
+| `eval_02_waltz_g` (108 BPM 3/4) | 0.201 | **0.819** | 0.819 | **0.819** | 0.0059 | full, 0.3947 vs 0.397 |
+| `eval_03_repeated_chords` | 0.250 | **0.938** | 1.000 | **0.938** | 0.0066 | full, 0.298 vs 0.300 |
+| `eval_04_rubato_sustain` (variable) | 0.182 | **0.818** | 0.818 | **0.818** | 0.0057 | full, 0.4992 vs 0.500 |
+| `eval_05_soft_noisy` (84 BPM) | 0.370 | **0.909** | 0.909 | **0.909** | 0.0025 | full, 0.4034 vs 0.400 |
+| `eval_06_octaves` (100 BPM) | — | **0.889** | 0.889 | **0.889** | 0.0051 | full (false pickup removed), 0.3019 vs 0.300 |
+| `dev_01_triad_chords` (half-note triads) | 0.000 | **1.000** | 1.000 | **1.000** | 0.0059 | full, 0.2941 vs 0.300 (`bu=2.0`, qBPM 100.2) |
+| `dev_02_scale_96` | 0.000 | **1.000** | 1.000 | **1.000** | 0.0046 | full (false pickup removed), 0.3019 vs 0.300 |
+| `dev_03_repeated_notes` | 0.214 | **1.000** | 1.000 | **1.000** | 0.0066 | full, 0.3019 vs 0.300 |
+| `dev_04_soft_sustained_noisy` (80 BPM, 18 dB SNR) | 0.000 | **1.000** | 1.000 | **1.000** | 0.0058 | full, 0.3947 vs 0.400 (qBPM 79.5 vs 114.9 before) |
+| `dev_05_tempo_drift` (84→112 BPM) | 0.000 | **0.960** | 0.960 | **0.960** | 0.0064 | full, 0.3019 vs 0.300 (was `start_sec = -0.511`) |
+| `dev_06_octaves` (3 tracked beats) | 0.000 | **0.933** | 0.933 | **0.933** | 0.0048 | full (false pickup removed), 0.2961 vs 0.300 |
+
+All 12 fixtures have `invariants.violations == []` and zero theory-check findings. Remaining differences from raw detection are musical notation quantization (e.g., written eighth/quarter note values vs. staccato key-release times — `offF1` differs where staccato durations exceed a strict offset tolerance — and `eval_03`'s synthetic fixture that hardcodes a switch from 0.5 s chord spacing to 0.33 s note spacing mid-piece). All 6 fixtures' `score.mid` timing now matches the app playback `timeline` exactly (identical F1, note count, offF1 and MAE).
+
+### 18.3 Verification and parity
+
+- Engine pytest: **260 passed** (includes 12 new regression tests in `engine/tests/test_timing_playback_fidelity.py`).
+- Backend pytest: **53 passed**. MCP server pytest (`mcp/`): **9 passed**.
+- Frontend: `vitest run` **59 passed**; `npm run build` (`tsc --noEmit` + worklet + Vite) clean.
+- Hosted/local parity (`scripts/test_web_parity.py`, real HTTP calls to local FastAPI and the hosted-mode ASGI handler): **6/6 `eval_0*` audio fixtures bit-identical**, **8/8 `dev,indian` audio fixtures bit-identical**, **44/44 imported score files bit-identical**. (`eval_long_205s.wav` exceeds the intentional 4 MB hosted web upload limit and returns HTTP 413 by design.) `engine/tests/test_librosa_port.py` passes with exact `BeatGrid.to_dict()` equality when `events=None`.
+

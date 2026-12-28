@@ -1817,11 +1817,30 @@ def _score_measure_tempo_maps(
     return maps
 
 
+def _audio_start_offset(doc: dict[str, Any]) -> float:
+    """Audio-recording clock offset of bar 1 beat 1 in seconds (0 for unanchored)."""
+    src = doc.get("source") if isinstance(doc, dict) else None
+    timing = src.get("timing") if isinstance(src, dict) else None
+    raw = timing.get("start_offset_sec") if isinstance(timing, dict) else None
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(val) or val <= 0.0:
+        return 0.0
+    return val
+
+
 def linear_measure_times(doc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Measure timings in score order (no repeats)."""
+    """Measure timings in score order (no repeats).
+
+    On scores derived from a recording (``source.timing.start_offset_sec`` set),
+    ``start_sec``/``end_sec`` are on the recording's clock so a bar's span in
+    seconds matches its span in the audio file.
+    """
     measures = _first_part_measures(doc)
     maps = _score_measure_tempo_maps(doc, measures)
-    start_sec = 0.0
+    start_sec = _audio_start_offset(doc)
     start_q = 0.0
     out: list[dict[str, Any]] = []
     for idx, m in enumerate(measures):
@@ -2013,7 +2032,7 @@ def build_timeline(doc: dict[str, Any], *, expand_repeats: bool = True) -> dict[
     entries: list[dict[str, Any]] = []
     tempo_segments: list[tuple[float, float, float]] = []  # (play_q, sec_at_segment, bpm)
     play_q = 0.0
-    play_sec = 0.0
+    play_sec = _audio_start_offset(doc)
     for source_idx, pass_no in seq:
         lin = linear[source_idx]
         entry = {
@@ -2293,13 +2312,18 @@ def score_map_from_doc(doc: dict[str, Any], previous: dict[str, Any] | None = No
     from .chords import parse_chord_symbol
 
     previous = previous or {}
+    prev_measures = previous.get("measures") if isinstance(previous.get("measures"), list) else []
+    doc_measures = _first_part_measures(doc)
+    use_prev_q = len(prev_measures) == len(doc_measures) and len(prev_measures) > 0
     linear = linear_measure_times(doc)
     measures: list[dict[str, Any]] = []
-    for idx, m in enumerate(_first_part_measures(doc)):
+    for idx, m in enumerate(doc_measures):
         lin = linear[idx]
+        prev_start_q = prev_measures[idx].get("start_q") if use_prev_q and isinstance(prev_measures[idx], dict) else None
+        m_start_q = float(prev_start_q) if isinstance(prev_start_q, (int, float)) else float(lin["start_q"])
         measures.append({
             "number": int(m.get("number", idx + 1)),
-            "start_q": round(lin["start_q"], 4),
+            "start_q": round(m_start_q, 4),
             "length_q": round(float(m["length_q"]), 4),
             "meter": m.get("meter"),
             "is_pickup": bool(m.get("pickup")),
@@ -2315,7 +2339,10 @@ def score_map_from_doc(doc: dict[str, Any], previous: dict[str, Any] | None = No
     for part in doc["parts"]:
         staff_labels = [str(s.get("id") or f"S{i + 1}") for i, s in enumerate(part["staves"])]
         for m_idx, m in enumerate(part["measures"]):
-            base_q = linear[m_idx]["start_q"] if m_idx < len(linear) else 0.0
+            if use_prev_q and m_idx < len(prev_measures) and isinstance(prev_measures[m_idx].get("start_q"), (int, float)):
+                base_q = float(prev_measures[m_idx]["start_q"])
+            else:
+                base_q = linear[m_idx]["start_q"] if m_idx < len(linear) else 0.0
             for voice in m["voices"]:
                 staff_idx = int(voice["staff"])
                 label = staff_labels[staff_idx] if staff_idx < len(staff_labels) else f"S{staff_idx + 1}"

@@ -17,6 +17,7 @@ from .export import (
     write_musicxml,
     write_pdf,
     write_performance_midi,
+    write_score_midi,
     write_timing_csv,
 )
 from . import theory as _theory
@@ -701,7 +702,7 @@ def import_score_file(
         write_musicxml(build, musicxml_path)
         exports = {"musicxml": {"ok": True}}
         try:
-            build.score.write("midi", fp=str(out / "score.mid"))
+            write_score_midi(build, out / "score.mid")
             exports["score_midi"] = {"ok": (out / "score.mid").exists()}
         except Exception as exc:  # noqa: BLE001
             exports["score_midi"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
